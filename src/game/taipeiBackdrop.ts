@@ -1193,6 +1193,7 @@ export function drawTaipeiCityBackdrop(
   cameraX: number,
   groundY: number,
   animClock: number,
+  viewWidth: number = VIEW_WIDTH,
 ): void {
   // 1. Crisp stepped pixel daytime Taipei sky
   const skyBands: Array<[number, number, string]> = [
@@ -1204,14 +1205,14 @@ export function drawTaipeiCityBackdrop(
   ]
   for (const [y0, y1, color] of skyBands) {
     ctx.fillStyle = color
-    ctx.fillRect(0, y0, VIEW_WIDTH, y1 - y0)
+    ctx.fillRect(0, y0, viewWidth, y1 - y0)
   }
 
   // Soft pixel clouds drifting gently with subtle parallax
   const cloudScroll = cameraX * 0.14 + animClock * 3.5
   const cloudPatternW = 260
   const cloudStart = -(((cloudScroll % cloudPatternW) + cloudPatternW) % cloudPatternW)
-  for (let cx = cloudStart - cloudPatternW; cx < VIEW_WIDTH + 60; cx += cloudPatternW) {
+  for (let cx = cloudStart - cloudPatternW; cx < viewWidth + 60; cx += cloudPatternW) {
     ctx.drawImage(backdrop.cloudWide, Math.round(cx + 18), 32)
     ctx.drawImage(backdrop.cloudSmall, Math.round(cx + 112), 48)
     ctx.drawImage(backdrop.cloudWide, Math.round(cx + 186), 28)
@@ -1222,7 +1223,7 @@ export function drawTaipeiCityBackdrop(
   const mtScroll = cameraX * 0.22
   const mtStart = -(((mtScroll % mtW) + mtW) % mtW)
   const mtY = groundY - backdrop.farMountains.height
-  for (let x = mtStart; x < VIEW_WIDTH; x += mtW) {
+  for (let x = mtStart; x < viewWidth; x += mtW) {
     ctx.drawImage(backdrop.farMountains, Math.round(x), mtY)
   }
 
@@ -1231,7 +1232,7 @@ export function drawTaipeiCityBackdrop(
   const cityScroll = cameraX * 0.42
   const cityStart = -(((cityScroll % cityW) + cityW) % cityW)
   const cityY = groundY - backdrop.midCity.height
-  for (let x = cityStart; x < VIEW_WIDTH; x += cityW) {
+  for (let x = cityStart; x < viewWidth; x += cityW) {
     ctx.drawImage(backdrop.midCity, Math.round(x), cityY)
   }
 
@@ -1248,7 +1249,7 @@ export function drawTaipeiCityBackdrop(
 
   for (const lm of landmarks) {
     const sx = Math.round(lm.x - cameraX * landmarkParallax)
-    if (sx + lm.sprite.width < -16 || sx > VIEW_WIDTH + 16) continue
+    if (sx + lm.sprite.width < -16 || sx > viewWidth + 16) continue
     const sy = groundY - lm.sprite.height
     ctx.drawImage(lm.sprite, sx, sy)
   }

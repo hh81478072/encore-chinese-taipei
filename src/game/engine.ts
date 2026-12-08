@@ -55,10 +55,12 @@ const SUPER_H = 26
 const CONFETTI_COLORS = ['#76B900', '#E02838', '#0052B4', '#F5B82E', '#181B24', '#3CE3B4']
 
 export class SuperWananEngine {
+  private canvas: HTMLCanvasElement
   private ctx: CanvasRenderingContext2D
   private sprites: SpriteBank
   private backdrop: TaipeiBackdropBank
   private onHudChange: (snapshot: GameHudSnapshot) => void
+  private viewWidth = VIEW_WIDTH
 
   private level!: LevelData
   private player!: PlayerState
@@ -103,6 +105,7 @@ export class SuperWananEngine {
   private lastHudPush = 0
 
   constructor(canvas: HTMLCanvasElement, onHudChange: (snapshot: GameHudSnapshot) => void) {
+    this.canvas = canvas
     const ctx = canvas.getContext('2d')
     if (!ctx) {
       throw new Error('Could not initialize 2D canvas context')
@@ -114,6 +117,18 @@ export class SuperWananEngine {
     this.onHudChange = onHudChange
 
     this.resetFullGame('title')
+  }
+
+  public setViewWidth(nextWidth: number): void {
+    const clamped = Math.round(Math.max(360, Math.min(580, nextWidth)) / 2) * 2
+    if (clamped === this.viewWidth && this.canvas.width === clamped) return
+    this.viewWidth = clamped
+    this.canvas.width = clamped
+    this.ctx.imageSmoothingEnabled = false
+    const maxCamX = Math.max(0, this.level.cols * TILE_SIZE - this.viewWidth)
+    if (this.cameraX > maxCamX) {
+      this.cameraX = maxCamX
+    }
   }
 
   public startLoop(): void {
@@ -367,8 +382,8 @@ export class SuperWananEngine {
     }
 
     // Smooth camera following player forward (and gently allowing slight backtrack)
-    const maxCamX = this.level.cols * TILE_SIZE - VIEW_WIDTH
-    const desiredCamX = Math.max(0, Math.min(maxCamX, this.player.x - VIEW_WIDTH * 0.36))
+    const maxCamX = Math.max(0, this.level.cols * TILE_SIZE - this.viewWidth)
+    const desiredCamX = Math.max(0, Math.min(maxCamX, this.player.x - this.viewWidth * 0.36))
     if (desiredCamX > this.cameraX) {
       this.cameraX = desiredCamX
     } else if (this.player.x < this.cameraX + 24) {
@@ -707,7 +722,7 @@ export class SuperWananEngine {
 
   private stepEnemies(dt: number): void {
     const p = this.player
-    const wakeEdge = this.cameraX + VIEW_WIDTH + 48
+    const wakeEdge = this.cameraX + this.viewWidth + 48
 
     for (const enemy of this.enemies) {
       if (!enemy.alive) {
@@ -928,7 +943,7 @@ export class SuperWananEngine {
     const stopX = colToX(JENSEN_COL) - 24
 
     // Pan camera smoothly to show the full finish plaza with Jensen Huang & NVIDIA Constellation HQ
-    const targetCamX = this.level.cols * TILE_SIZE - VIEW_WIDTH
+    const targetCamX = Math.max(0, this.level.cols * TILE_SIZE - this.viewWidth)
     if (this.cameraX < targetCamX) {
       this.cameraX = Math.min(targetCamX, this.cameraX + 130 * dt)
     }
@@ -1083,7 +1098,7 @@ export class SuperWananEngine {
     const camX = Math.round(this.cameraX)
 
     // Pixel Taipei sky, Yangmingshan hills, urban skyline & iconic Taipei landmarks
-    drawTaipeiCityBackdrop(ctx, this.backdrop, camX, rowToY(GROUND_ROW), this.animClock)
+    drawTaipeiCityBackdrop(ctx, this.backdrop, camX, rowToY(GROUND_ROW), this.animClock, this.viewWidth)
 
     ctx.save()
     ctx.translate(-camX, 0)
@@ -1094,7 +1109,7 @@ export class SuperWananEngine {
 
     // 2. Visible tiles
     const startCol = Math.max(0, Math.floor(camX / TILE_SIZE) - 1)
-    const endCol = Math.min(this.level.cols - 1, Math.ceil((camX + VIEW_WIDTH) / TILE_SIZE) + 1)
+    const endCol = Math.min(this.level.cols - 1, Math.ceil((camX + this.viewWidth) / TILE_SIZE) + 1)
     const qFrame = Math.floor(this.animClock * 4.5) % 2 === 0
 
     for (let r = 0; r < LEVEL_ROWS; r += 1) {
@@ -1361,28 +1376,29 @@ export class SuperWananEngine {
 
   private drawHud(ctx: CanvasRenderingContext2D): void {
     ctx.font = '7px "Press Start 2P", monospace'
+    const w = this.viewWidth
 
     const drawShadowText = (text: string, x: number, y: number, color: string, align: CanvasTextAlign) => {
       ctx.textAlign = align
       ctx.fillStyle = '#141722'
-      ctx.fillText(text, x + 1, y + 1)
+      ctx.fillText(text, Math.round(x) + 1, y + 1)
       ctx.fillStyle = color
-      ctx.fillText(text, x, y)
+      ctx.fillText(text, Math.round(x), y)
     }
 
     drawShadowText('WAN-AN', 14, 14, '#FFFFFF', 'left')
     drawShadowText(String(this.score).padStart(6, '0'), 14, 24, '#FFFFFF', 'left')
 
-    drawShadowText('COINS', 136, 14, '#FFFFFF', 'center')
-    drawShadowText(`x${String(this.coins).padStart(2, '0')}`, 136, 24, '#FFE259', 'center')
+    drawShadowText('COINS', w * 0.34, 14, '#FFFFFF', 'center')
+    drawShadowText(`x${String(this.coins).padStart(2, '0')}`, w * 0.34, 24, '#FFE259', 'center')
 
-    drawShadowText('TAIPEI', 230, 14, '#FFFFFF', 'center')
-    drawShadowText('1-1', 230, 24, '#FFFFFF', 'center')
+    drawShadowText('TAIPEI', w * 0.56, 14, '#FFFFFF', 'center')
+    drawShadowText('1-1', w * 0.56, 24, '#FFFFFF', 'center')
 
-    drawShadowText('LIVES', 306, 14, '#FFFFFF', 'center')
-    drawShadowText(`♥${this.lives}`, 306, 24, '#FF6B78', 'center')
+    drawShadowText('LIVES', w * 0.76, 14, '#FFFFFF', 'center')
+    drawShadowText(`♥${this.lives}`, w * 0.76, 24, '#FF6B78', 'center')
 
-    drawShadowText('TIME', VIEW_WIDTH - 14, 14, '#FFFFFF', 'right')
-    drawShadowText(String(this.timeLeft).padStart(3, '0'), VIEW_WIDTH - 14, 24, '#FFFFFF', 'right')
+    drawShadowText('TIME', w - 14, 14, '#FFFFFF', 'right')
+    drawShadowText(String(this.timeLeft).padStart(3, '0'), w - 14, 24, '#FFFFFF', 'right')
   }
 }

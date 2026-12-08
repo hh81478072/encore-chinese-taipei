@@ -41,7 +41,8 @@ function getInitialChannelIndex(channels: Channel[]): number {
 }
 
 const initialChannels = getStaticChannelsSync()
-const isCompactViewport = typeof window !== 'undefined' && window.innerWidth <= 640
+const isCompactViewport =
+  typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) <= 640
 
 export const useTvStore = create<TvStoreState>((set, get) => ({
   power: 'intro',

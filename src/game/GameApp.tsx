@@ -23,6 +23,7 @@ const INITIAL_HUD: GameHudSnapshot = {
 }
 
 export function GameApp() {
+  const stageFrameRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const engineRef = useRef<SuperWananEngine | null>(null)
   const [hud, setHud] = useState<GameHudSnapshot>(INITIAL_HUD)
@@ -30,7 +31,8 @@ export function GameApp() {
   const [showTouchPad, setShowTouchPad] = useState(
     () =>
       typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768),
+      (window.matchMedia('(pointer: coarse)').matches ||
+        Math.min(window.innerWidth, window.innerHeight) <= 640),
   )
 
   // Generate crisp pixel portraits once for the Title Card & Victory RPG Dialogue Box
@@ -44,17 +46,49 @@ export function GameApp() {
     }
   }, [])
 
-  // Initialize game engine
+  // Initialize game engine & dynamically adapt logical viewport width on phone rotation / resize
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    const frame = stageFrameRef.current
+    if (!canvas || !frame) return
+
+    canvas.width = VIEW_WIDTH
+    canvas.height = VIEW_HEIGHT
+
     const engine = new SuperWananEngine(canvas, (snapshot) => {
       setHud(snapshot)
     })
     engineRef.current = engine
+
+    const syncViewportWidth = () => {
+      const rect = frame.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
+      const aspect = rect.width / rect.height
+      engine.setViewWidth(VIEW_HEIGHT * aspect)
+    }
+
+    syncViewportWidth()
     engine.startLoop()
 
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            syncViewportWidth()
+          })
+        : null
+    observer?.observe(frame)
+
+    const onOrientationOrResize = () => {
+      syncViewportWidth()
+      window.setTimeout(syncViewportWidth, 180)
+    }
+    window.addEventListener('resize', onOrientationOrResize)
+    window.addEventListener('orientationchange', onOrientationOrResize)
+
     return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', onOrientationOrResize)
+      window.removeEventListener('orientationchange', onOrientationOrResize)
       engine.destroy()
       engineRef.current = null
     }
@@ -250,10 +284,9 @@ export function GameApp() {
         window.focus()
       }}
     >
-      <div className="game-stage-frame">
+      <div ref={stageFrameRef} className="game-stage-frame">
         <canvas
           ref={canvasRef}
-          width={VIEW_WIDTH}
           height={VIEW_HEIGHT}
           className="game-canvas"
           aria-label="超級萬安 1-1 像素橫向捲軸遊戲畫布"
