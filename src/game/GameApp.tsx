@@ -22,18 +22,22 @@ const INITIAL_HUD: GameHudSnapshot = {
   muted: false,
 }
 
+function detectMobileTouch(): boolean {
+  if (typeof window === 'undefined') return false
+  return (
+    window.matchMedia('(pointer: coarse)').matches ||
+    Math.min(window.innerWidth, window.innerHeight) <= 640
+  )
+}
+
 export function GameApp() {
   const stageFrameRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const engineRef = useRef<SuperWananEngine | null>(null)
   const [hud, setHud] = useState<GameHudSnapshot>(INITIAL_HUD)
   const [muted, setMuted] = useState(false)
-  const [showTouchPad, setShowTouchPad] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches ||
-        Math.min(window.innerWidth, window.innerHeight) <= 640),
-  )
+  const [isMobileTouch, setIsMobileTouch] = useState<boolean>(() => detectMobileTouch())
+  const [desktopTouchPad, setDesktopTouchPad] = useState(false)
 
   // Generate crisp pixel portraits once for the Title Card & Victory RPG Dialogue Box
   const portraits = useMemo(() => {
@@ -79,6 +83,7 @@ export function GameApp() {
     observer?.observe(frame)
 
     const onOrientationOrResize = () => {
+      setIsMobileTouch(detectMobileTouch())
       syncViewportWidth()
       window.setTimeout(syncViewportWidth, 180)
     }
@@ -441,13 +446,15 @@ export function GameApp() {
         <button type="button" className="util-btn" onClick={handleToggleMute}>
           {muted ? '音效：關' : '音效：開'}
         </button>
-        <button type="button" className="util-btn" onClick={() => setShowTouchPad((v) => !v)}>
-          {showTouchPad ? '隱藏按鍵' : '虛擬手把'}
-        </button>
+        {!isMobileTouch && (
+          <button type="button" className="util-btn" onClick={() => setDesktopTouchPad((v) => !v)}>
+            {desktopTouchPad ? '隱藏按鍵' : '虛擬手把'}
+          </button>
+        )}
       </div>
 
-      {/* Touch / On-Screen Controls */}
-      {showTouchPad && hud.phase === 'playing' && (
+      {/* Touch / On-Screen Controls (always shown on mobile/touch; optional toggle on desktop) */}
+      {(isMobileTouch || desktopTouchPad) && hud.phase === 'playing' && (
         <div className="touch-pad-layer" aria-label="虛擬遊戲手把">
           <div className="touch-dpad">
             <button type="button" className="touch-btn" {...bindTouchKey('left')} aria-label="向左走">

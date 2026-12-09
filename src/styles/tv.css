@@ -933,6 +933,51 @@
   }
 }
 
+@media (orientation: landscape) and (max-height: 560px) {
+  .tv-top-bar {
+    top: max(6px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .tv-brand-chip {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .tv-osd {
+    margin-right: 86px;
+    padding: 6px 10px;
+  }
+
+  .remote-dock {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  /* Keep collapsed remote button clear of the bottom-right game touch controls */
+  .remote-dock.is-collapsed {
+    top: max(50px, calc(env(safe-area-inset-top) + 46px));
+    bottom: auto;
+  }
+
+  .remote-launcher {
+    padding: 6px 10px;
+    gap: 5px;
+    font-size: 11px;
+    opacity: 0.88;
+  }
+
+  .remote-launcher-ch {
+    display: none;
+  }
+
+  .remote-body {
+    width: 192px;
+    max-height: calc(100dvh - 20px);
+  }
+}
+
 /* ---------- Retro Corridor & Evolving-TV Opening Transition ---------- */
 .tv-intro-hints {
   position: relative;
