@@ -16,40 +16,8 @@
     "createdAt": "2026-12-04T00:00:00Z"
   },
   {
-    "id": "ch-2028-troupe",
+    "id": "ch-2028-super-wanan",
     "number": 2028,
-    "title": "全員安可大舞團",
-    "subtitle": "開場即滿編吉祥物同台特寫",
-    "kind": "internal-stage",
-    "url": "./stage/?troupe=all&view=close",
-    "author": "Encore Chinese Taipei Core",
-    "description": "透過 URL 參數直接開啟特寫鏡頭並讓台灣黑熊、梅花鹿、柴犬與應援夥伴一進場就同台熱舞。",
-    "tags": ["3D 舞台", "舞團特寫", "參數示範"],
-    "status": "published",
-    "accentColor": "#D92B3A",
-    "supportsRemoteProtocol": true,
-    "sourceUrl": "https://github.com/hh81478072/encore-chinese-taipei",
-    "createdAt": "2026-12-04T00:00:00Z"
-  },
-  {
-    "id": "ch-2029-aerial",
-    "number": 2029,
-    "title": "巨蛋高空全景夜",
-    "subtitle": "高空俯瞰全場應援燈海與旋轉標語",
-    "kind": "internal-stage",
-    "url": "./stage/?view=aerial&troupe=mascots",
-    "author": "Encore Chinese Taipei Core",
-    "description": "從巨蛋高空俯瞰觀眾齊揮應援棒與空中環繞的 3D 看板，展示如何用單一主舞台衍生出多元轉台體驗。",
-    "tags": ["高空視角", "燈海應援", "全景模式"],
-    "status": "published",
-    "accentColor": "#F5A623",
-    "supportsRemoteProtocol": true,
-    "sourceUrl": "https://github.com/hh81478072/encore-chinese-taipei",
-    "createdAt": "2026-12-04T00:00:00Z"
-  },
-  {
-    "id": "ch-2030-super-wanan",
-    "number": 2030,
     "title": "超級萬安 1-1",
     "subtitle": "台北城市像素橫向捲軸 · 台北市政府出發 → 輝達總部遇見黃仁勳",
     "kind": "iframe",
@@ -64,8 +32,8 @@
     "createdAt": "2026-12-04T00:00:00Z"
   },
   {
-    "id": "ch-2031-lottery",
-    "number": 2031,
+    "id": "ch-2029-lottery",
+    "number": 2029,
     "title": "樂透彩球大抽獎",
     "subtitle": "3D 透明搖獎球機 × 手機掃碼即時加入與開獎",
     "kind": "internal-stage",

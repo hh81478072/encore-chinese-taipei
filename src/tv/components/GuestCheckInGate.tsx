@@ -54,7 +54,7 @@ export function GuestCheckInGate({
             {existingProfile ? '修改你的活動名牌' : '歡迎入場！先領取你的玩家名牌'}
           </h1>
           <p className="tv-intro-subtitle" style={{ marginBottom: 20 }}>
-            輸入暱稱與專屬頭像，即可一鍵參與 <strong>CH 2031 樂透彩球大抽獎</strong> 及未來所有現場互動頻道，資料會自動記在你的手機裡不需重複填寫。
+            輸入暱稱與專屬頭像，即可一鍵參與 <strong>CH 2029 樂透彩球大抽獎</strong> 及未來所有現場互動頻道，資料會自動記在你的手機裡不需重複填寫。
           </p>
 
           <form className="guest-gate-form" onSubmit={handleSubmit}>

@@ -133,7 +133,7 @@ export function AdminApp() {
     [baseHref],
   )
   const bigScreenUrl = useMemo(
-    () => new URL(`${baseHref}?ch=2031&display=1`, window.location.origin).toString(),
+    () => new URL(`${baseHref}?ch=2029&display=1`, window.location.origin).toString(),
     [baseHref],
   )
   const standaloneLotteryUrl = useMemo(

@@ -129,7 +129,7 @@ export function MobileJoinView() {
     <main className="mobile-join-shell">
       <div className="mobile-join-card">
         <header className="mobile-join-header">
-          <span className="mobile-join-kicker">ENCORE CHINESE TAIPEI · CH 2031</span>
+          <span className="mobile-join-kicker">ENCORE CHINESE TAIPEI · CH 2029</span>
           <h1>{roundState?.title ?? '樂透彩球大抽獎'}</h1>
           <p className="mobile-join-meta">
             <span>目前球池：{activePoolCount} 顆彩球</span>

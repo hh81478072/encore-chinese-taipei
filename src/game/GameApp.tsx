@@ -301,7 +301,7 @@ export function GameApp() {
         {hud.phase === 'title' && (
           <div className="game-overlay">
             <div className="pixel-card title-card">
-              <div className="title-badge">CH 2030 · WORLD 1-1</div>
+              <div className="title-badge">CH 2028 · WORLD 1-1</div>
               <h1 className="title-heading">超級萬安 1-1</h1>
               <p className="title-sub">台北市政府出發 → 台北地標巡禮 → 輝達總部遇見黃仁勳</p>
 

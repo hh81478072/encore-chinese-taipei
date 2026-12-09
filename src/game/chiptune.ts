@@ -39,7 +39,7 @@ const BASS_BUCKETS = buildTickBuckets(BGM_BASS_DATA, BGM_TOTAL_TICKS)
 const TICK_SEC = 60 / (BGM_BPM * BGM_TICKS_PER_BEAT)
 
 /**
- * Pure Web Audio API 8-bit chiptune synthesizer for CH 2030 Super Wan-an 1-1.
+ * Pure Web Audio API 8-bit chiptune synthesizer for CH 2028 Super Wan-an 1-1.
  * Plays the polyphonic MusicXML BGM (square lead + triangle bass) with
  * lookahead scheduling and crisp NES-style sound effects.
  */
