@@ -1,13 +1,13 @@
 /**
  * Compiled 8-bit chiptune BGM score converted from the user-provided MusicXML
- * (92 measures, 4/4, D major, 120 BPM, 16th-note tick grid).
+ * (92 measures, 4/4, D major, 130 BPM, 16th-note tick grid).
  *
  * Each event uses a flat 4-number stride: [startTick, durationTicks, midiNote, isPrimaryVoice]
  * - BGM_LEAD_DATA: Treble melody & harmony (square wave)
  * - BGM_BASS_DATA: Bass root & octaves/chords (triangle wave)
  */
 
-export const BGM_BPM = 120
+export const BGM_BPM = 130
 export const BGM_TICKS_PER_BEAT = 4
 export const BGM_TOTAL_TICKS = 1472
 
