@@ -45,13 +45,14 @@ import {
 } from '../services/lotteryService'
 import type { LotteryPrize, LotteryRoundState } from '../types/event'
 
+const FIXED_HOST_EMAIL = 'hh81478072@gmail.com'
+
 export function AdminApp() {
   const [auth, setAuth] = useState<HostAuthState>({
     authenticated: false,
     mode: getLotterySyncMode(),
   })
   const [authLoading, setAuthLoading] = useState(true)
-  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [localPin, setLocalPin] = useState(DEFAULT_LOCAL_HOST_PIN)
   const [authError, setAuthError] = useState<string | null>(null)
@@ -158,7 +159,7 @@ export function AdminApp() {
     try {
       const result =
         auth.mode === 'supabase'
-          ? await signInHostSupabase(email, password)
+          ? await signInHostSupabase(FIXED_HOST_EMAIL, password)
           : signInHostLocal(localPin)
       setAuth(result)
     } catch (err: unknown) {
@@ -344,7 +345,7 @@ export function AdminApp() {
           <h1>主持人導播後台</h1>
           <p className="admin-login-desc">
             {auth.mode === 'supabase'
-              ? '請使用在 Supabase Authentication 建立的主持人 Email 與密碼登入，登入後即可遠端操控大螢幕 3D 搖獎球機。'
+              ? '請輸入主持人密碼登入，登入後即可遠端操控大螢幕 3D 搖獎球機。'
               : `目前尚未設定 Supabase 金鑰，自動啟用「本機預演模式」。請輸入預演 PIN 碼（預設 ${DEFAULT_LOCAL_HOST_PIN}），可與同一瀏覽器的 3D 抽獎大螢幕分頁即時連動！`}
           </p>
 
@@ -352,30 +353,18 @@ export function AdminApp() {
 
           <form onSubmit={handleLogin} className="admin-login-form">
             {auth.mode === 'supabase' ? (
-              <>
-                <label className="admin-field">
-                  <span>主持人 Email</span>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="host@example.com"
-                    autoComplete="username"
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>密碼</span>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete="current-password"
-                  />
-                </label>
-              </>
+              <label className="admin-field">
+                <span>主持人密碼</span>
+                <input
+                  type="password"
+                  required
+                  autoFocus
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="請輸入密碼"
+                  autoComplete="current-password"
+                />
+              </label>
             ) : (
               <label className="admin-field">
                 <span>預演主持人 PIN 碼（預設 {DEFAULT_LOCAL_HOST_PIN}）</span>
