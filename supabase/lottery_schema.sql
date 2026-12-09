@@ -289,6 +289,12 @@ drop policy if exists "admin_manage_winners" on public.lottery_winners;
 create policy "admin_manage_winners" on public.lottery_winners
   for all to authenticated using (true) with check (true);
 
+-- Explicit schema & table privileges (required on newer Supabase Postgres instances alongside RLS)
+grant usage on schema public to anon, authenticated;
+grant select on public.guests, public.lottery_rounds, public.lottery_entries, public.lottery_winners to anon, authenticated;
+grant insert, update on public.guests to anon, authenticated;
+grant insert, update, delete on public.lottery_rounds, public.lottery_entries, public.lottery_winners to authenticated;
+
 -- Grant RPC execution permissions
 grant execute on function public.encore_join_lottery_round(text, text, text, text, text) to anon, authenticated;
 grant execute on function public.encore_draw_lottery_winner(text, text) to authenticated;
