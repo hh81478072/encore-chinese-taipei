@@ -198,6 +198,68 @@ class SynthEngine {
     this.playChannelStatic(0.11)
   }
 
+  public playBallPop(): void {
+    const ctx = this.ensureContext()
+    if (!ctx || !this.masterGain || this.muted) return
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(340, now)
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.09)
+    gain.gain.setValueAtTime(0.18, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11)
+    osc.connect(gain)
+    gain.connect(this.masterGain)
+    osc.start(now)
+    osc.stop(now + 0.12)
+  }
+
+  public playSpinTick(intensity = 0.5): void {
+    const ctx = this.ensureContext()
+    if (!ctx || !this.masterGain || this.muted) return
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'triangle'
+    const baseFreq = 260 + intensity * 460 + Math.random() * 140
+    osc.frequency.setValueAtTime(baseFreq, now)
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.04)
+    gain.gain.setValueAtTime(0.1, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045)
+    osc.connect(gain)
+    gain.connect(this.masterGain)
+    osc.start(now)
+    osc.stop(now + 0.05)
+  }
+
+  public playJackpotFanfare(): void {
+    const ctx = this.ensureContext()
+    if (!ctx || !this.masterGain || this.muted) return
+    const now = ctx.currentTime
+    // Celebratory C-major arpeggio + shimmering high triad
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51]
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = idx >= 3 ? 'triangle' : 'sawtooth'
+      const start = now + idx * 0.075
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = 2600
+
+      osc.frequency.setValueAtTime(freq, start)
+      gain.gain.setValueAtTime(0.001, start)
+      gain.gain.linearRampToValueAtTime(0.16, start + 0.025)
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.65)
+      osc.connect(filter)
+      filter.connect(gain)
+      gain.connect(this.masterGain!)
+      osc.start(start)
+      osc.stop(start + 0.68)
+    })
+  }
+
   public startStageBeat(bpm = 124, onBeat?: (step: number) => void): void {
     if (this.isPlayingBeat) return
     const ctx = this.ensureContext()

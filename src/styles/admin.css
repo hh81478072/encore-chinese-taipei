@@ -1,0 +1,620 @@
+/* ==========================================================================
+   Host Director Console (/admin/) Styles
+   ========================================================================== */
+
+html,
+body,
+#root {
+  overflow: auto;
+}
+
+.admin-login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 25% 15%, rgba(0, 82, 180, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 85%, rgba(245, 166, 35, 0.2) 0%, transparent 50%),
+    #071020;
+}
+
+.admin-login-card {
+  width: min(440px, 100%);
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: rgba(16, 30, 54, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
+}
+
+.admin-login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(245, 166, 35, 0.16);
+  color: var(--brand-gold);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.admin-login-card h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.admin-login-desc {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.admin-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-login-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.admin-login-footer a {
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+
+.admin-login-footer a:hover {
+  color: var(--brand-gold);
+}
+
+/* ---------- Main Console Layout ---------- */
+.admin-shell {
+  min-height: 100vh;
+  padding: 18px clamp(14px, 3vw, 28px) 48px;
+  background: #071020;
+}
+
+.admin-topbar {
+  max-width: 1360px;
+  margin: 0 auto 18px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(16, 30, 54, 0.9);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-mode-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-gold);
+  margin-bottom: 3px;
+}
+
+.admin-brand h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 900;
+}
+
+.admin-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-toast,
+.admin-alert {
+  max-width: 1360px;
+  margin: 0 auto 16px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-toast.is-ok {
+  background: rgba(60, 227, 180, 0.16);
+  border: 1px solid rgba(60, 227, 180, 0.5);
+  color: #d1fae5;
+}
+
+.admin-toast.is-err,
+.admin-alert.is-err {
+  background: rgba(217, 43, 58, 0.2);
+  border: 1px solid rgba(217, 43, 58, 0.55);
+  color: #fecdd3;
+}
+
+.admin-grid {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(16, 30, 54, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+
+.admin-card.is-highlight {
+  grid-column: 1 / -1;
+  border-color: rgba(245, 166, 35, 0.4);
+  background: linear-gradient(180deg, rgba(20, 36, 64, 0.94) 0%, rgba(12, 22, 40, 0.94) 100%);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.phase-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.phase-chip.is-idle {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+}
+
+.phase-chip.is-spinning {
+  background: rgba(245, 166, 35, 0.25);
+  color: var(--brand-gold);
+}
+
+.phase-chip.is-revealing {
+  background: rgba(60, 227, 180, 0.22);
+  color: var(--brand-mint);
+}
+
+/* ---------- Director Stats & Controls ---------- */
+.director-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(7, 16, 32, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-box span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.stat-box strong {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--brand-gold);
+}
+
+.sub-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.target-prize-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.target-prize-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.target-prize-pill.is-selected {
+  border-color: var(--pill-color, var(--brand-gold));
+  background: rgba(245, 166, 35, 0.18);
+  box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.25);
+}
+
+.pill-rank {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--pill-color, var(--brand-gold));
+  color: #081224;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.target-prize-pill small {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.director-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.active-winner-control {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(60, 227, 180, 0.12);
+  border: 1px solid rgba(60, 227, 180, 0.45);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.active-winner-control strong {
+  display: block;
+  font-size: 15px;
+}
+
+.active-winner-control span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.active-winner-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.round-controls-strip {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Buttons & Inputs ---------- */
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.admin-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.admin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-btn.is-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.admin-btn.is-lg {
+  padding: 12px 20px;
+  font-size: 15px;
+}
+
+.admin-btn.is-full {
+  width: 100%;
+  padding: 13px;
+  font-size: 15px;
+}
+
+.admin-btn.is-gold {
+  border-color: #fde68a;
+  background: linear-gradient(135deg, #f5a623 0%, #f97316 100%);
+  color: #081224;
+  font-weight: 900;
+}
+
+.admin-btn.is-cobalt {
+  border-color: var(--brand-cobalt-bright);
+  background: var(--brand-cobalt);
+  color: #ffffff;
+}
+
+.admin-btn.is-emerald {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.24);
+  color: #d1fae5;
+}
+
+.admin-btn.is-warn {
+  border-color: #f5a623;
+  background: rgba(245, 166, 35, 0.22);
+  color: #fef3c7;
+}
+
+.admin-btn.is-danger {
+  border-color: rgba(217, 43, 58, 0.65);
+  background: rgba(217, 43, 58, 0.18);
+  color: #fecdd3;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-field span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.admin-field input,
+.prize-editor-row input,
+.manual-add-form input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(7, 16, 32, 0.85);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+.admin-field input:focus,
+.prize-editor-row input:focus,
+.manual-add-form input:focus {
+  border-color: var(--brand-gold);
+}
+
+/* ---------- Prizes Editor ---------- */
+.prizes-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prize-editor-row {
+  display: grid;
+  grid-template-columns: 78px 1.2fr 1.2fr 64px 36px;
+  gap: 6px;
+  align-items: center;
+}
+
+.icon-del-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(217, 43, 58, 0.4);
+  background: rgba(217, 43, 58, 0.14);
+  color: #fda4af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Entries & Winners ---------- */
+.manual-add-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.manual-add-form input {
+  flex: 1;
+}
+
+.entries-table-wrap {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 9px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-table th {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.table-ball-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 900;
+  color: #081224;
+}
+
+.status-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-tag.is-active {
+  background: rgba(27, 118, 227, 0.25);
+  color: #bfdbfe;
+}
+
+.status-tag.is-won {
+  background: rgba(60, 227, 180, 0.24);
+  color: #a7f3d0;
+}
+
+.status-tag.is-voided {
+  background: rgba(217, 43, 58, 0.2);
+  color: #fecdd3;
+}
+
+.empty-hint {
+  padding: 22px 14px;
+  border-radius: 12px;
+  background: rgba(7, 16, 32, 0.55);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.winners-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.winner-log-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(7, 16, 32, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+.winner-log-item.is-voided {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.winner-log-main {
+  flex: 1;
+}
+
+.winner-log-main strong {
+  display: block;
+  font-size: 14px;
+}
+
+.winner-log-main span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.future-modules-box {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(0, 82, 180, 0.14);
+  border: 1px dashed rgba(59, 130, 246, 0.45);
+}
+
+.future-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+
+.future-modules-box p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.future-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.future-chips span {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prize-editor-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

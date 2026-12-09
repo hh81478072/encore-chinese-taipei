@@ -21,6 +21,8 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         stage: resolve(import.meta.dirname, 'stage/index.html'),
         game: resolve(import.meta.dirname, 'game/index.html'),
+        lottery: resolve(import.meta.dirname, 'lottery/index.html'),
+        admin: resolve(import.meta.dirname, 'admin/index.html'),
       },
     },
   },

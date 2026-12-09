@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'feat/**', 'preview/**']
   workflow_dispatch:
 
 permissions:
@@ -18,26 +18,53 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout current ref
         uses: actions/checkout@v4
+        with:
+          path: current
+
+      - name: Checkout main (when building preview branch)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-branch
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: current/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck and Build MPA
+      - name: Build main production site
+        if: github.ref == 'refs/heads/main'
+        working-directory: current
         env:
           VITE_BASE: /encore-chinese-taipei/
-          # Future co-creation upgrade: set these in Repository Variables / Secrets
           VITE_DATA_PROVIDER: ${{ vars.VITE_DATA_PROVIDER || 'static' }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || '' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || '' }}
-        run: npm run build
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../site
+          cp -r dist/. ../site/
+
+      - name: Build main site + /preview/ subpath (preview branch)
+        if: github.ref != 'refs/heads/main'
+        env:
+          VITE_DATA_PROVIDER: ${{ vars.VITE_DATA_PROVIDER || 'static' }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || '' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || '' }}
+        run: |
+          mkdir -p site/preview
+          # 1) Keep production main site completely untouched at /encore-chinese-taipei/
+          (cd main-branch && npm ci && VITE_BASE=/encore-chinese-taipei/ npm run build)
+          cp -r main-branch/dist/. site/
+          # 2) Publish this preview branch at /encore-chinese-taipei/preview/
+          (cd current && npm ci && VITE_BASE=/encore-chinese-taipei/preview/ npm run build)
+          cp -r current/dist/. site/preview/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -45,7 +72,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './site'
 
   deploy:
     environment:

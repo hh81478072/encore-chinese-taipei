@@ -1,0 +1,971 @@
+/* ==========================================================================
+   3D Lottery Broadcast Stage & Mobile Guest Join Styles
+   ========================================================================== */
+
+.lottery-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #071020;
+  color: var(--text-primary);
+}
+
+.lottery-canvas-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.lottery-confetti-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+}
+
+/* ---------- Top Broadcast Header ---------- */
+.lottery-hud-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 18;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.lottery-hud-top.is-embedded {
+  top: 62px;
+}
+
+.lottery-brand-panel {
+  pointer-events: auto;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(8, 18, 36, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.lottery-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--brand-gold);
+  margin-bottom: 4px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-mint);
+  box-shadow: 0 0 10px var(--brand-mint);
+}
+
+.live-dot.is-spinning {
+  background: var(--brand-crimson);
+  box-shadow: 0 0 12px var(--brand-crimson);
+  animation: pulse-fast 0.45s infinite alternate;
+}
+
+@keyframes pulse-fast {
+  from {
+    transform: scale(0.9);
+    opacity: 0.65;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+.lottery-brand-panel h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.lottery-sub-stats {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.lottery-sub-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lottery-sub-stats strong {
+  color: var(--brand-gold);
+  font-family: var(--font-mono);
+}
+
+.sync-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+}
+
+.lottery-top-links {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+/* ---------- Toast ---------- */
+.lottery-toast {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 30, 54, 0.94);
+  border: 1px solid rgba(245, 166, 35, 0.55);
+  color: #fff8eb;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+/* ---------- Left Prize Board ---------- */
+.lottery-prizes-panel {
+  position: absolute;
+  left: 16px;
+  top: 148px;
+  z-index: 16;
+  width: 268px;
+  max-height: calc(100vh - 235px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(8, 18, 36, 0.74);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--brand-gold);
+  margin-bottom: 10px;
+}
+
+.prize-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.prize-board-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid var(--prize-accent, var(--brand-gold));
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.prize-board-card.is-active {
+  background: rgba(245, 166, 35, 0.13);
+  border-color: rgba(245, 166, 35, 0.65);
+  transform: translateX(3px);
+}
+
+.prize-board-card.is-done {
+  opacity: 0.72;
+}
+
+.prize-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.prize-rank-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--prize-accent, var(--brand-gold));
+  color: #081224;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.prize-quota {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.prize-board-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.prize-board-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.prize-winners-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.winner-mini-chip {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(60, 227, 180, 0.16);
+  border: 1px solid rgba(60, 227, 180, 0.4);
+  color: #d1fae5;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- Right QR Join Panel ---------- */
+.lottery-qr-panel {
+  position: absolute;
+  right: 16px;
+  top: 120px;
+  z-index: 16;
+  width: 248px;
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(8, 18, 36, 0.8);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.qr-frame {
+  width: 176px;
+  height: 176px;
+  margin: 0 auto 10px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #faf8f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 8px;
+}
+
+.qr-placeholder {
+  color: #081224;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.qr-caption {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.qr-caption span {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.qr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.qr-small-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.qr-small-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.guest-quick-join-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5a623 0%, #f97316 100%);
+  color: #081224;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.my-ball-inline-badge {
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: rgba(60, 227, 180, 0.14);
+  border: 1px solid rgba(60, 227, 180, 0.45);
+  font-size: 12px;
+  text-align: center;
+  color: #d1fae5;
+}
+
+.recent-joiners {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+}
+
+.recent-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.recent-ball-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  color: #081224;
+  flex-shrink: 0;
+}
+
+.recent-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Winner Reveal Hero Banner ---------- */
+.winner-reveal-banner {
+  position: absolute;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  min-width: min(460px, 90vw);
+  padding: 16px 24px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(16, 30, 54, 0.94) 0%, rgba(28, 22, 12, 0.94) 100%);
+  border: 2px solid var(--brand-gold);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.72),
+    0 0 40px rgba(245, 166, 35, 0.35);
+  text-align: center;
+  animation: winner-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes winner-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.winner-reveal-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(245, 166, 35, 0.2);
+  color: var(--brand-gold);
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.winner-reveal-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.winner-ball-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 900;
+  color: #081224;
+  border: 3px solid #faf8f2;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.winner-name-block {
+  text-align: left;
+}
+
+.winner-congrats {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--brand-mint);
+}
+
+.winner-name-block strong {
+  font-size: clamp(24px, 3.6vw, 34px);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+/* ---------- Bottom Controls Bar ---------- */
+.lottery-controls-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 95vw;
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 18, 36, 0.8);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+}
+
+.lottery-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.lottery-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.lottery-pill-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lottery-pill-btn.is-active {
+  background: rgba(27, 118, 227, 0.35);
+  border-color: rgba(27, 118, 227, 0.75);
+}
+
+.lottery-pill-btn.is-accent {
+  background: var(--brand-cobalt);
+  border-color: var(--brand-cobalt-bright);
+  color: #ffffff;
+}
+
+.lottery-pill-btn.is-gold {
+  background: linear-gradient(135deg, #f5a623 0%, #f97316 100%);
+  border-color: #fde68a;
+  color: #081224;
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   Mobile Guest Check-in & Ticket View (?mode=join)
+   ========================================================================== */
+
+.mobile-join-shell {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 16px 40px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(0, 82, 180, 0.35) 0%, transparent 50%),
+    radial-gradient(circle at 85% 90%, rgba(245, 166, 35, 0.22) 0%, transparent 50%),
+    #071020;
+}
+
+.mobile-join-card {
+  width: min(440px, 100%);
+  margin: auto 0;
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: rgba(16, 30, 54, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.mobile-join-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.mobile-join-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--brand-gold);
+  margin-bottom: 6px;
+}
+
+.mobile-join-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.mobile-join-meta {
+  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.mobile-status-box {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.mobile-alert {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.mobile-alert.is-error {
+  background: rgba(217, 43, 58, 0.2);
+  border: 1px solid rgba(217, 43, 58, 0.6);
+  color: #fecdd3;
+}
+
+.mobile-alert.is-warn {
+  background: rgba(245, 166, 35, 0.2);
+  border: 1px solid rgba(245, 166, 35, 0.6);
+  color: #fef3c7;
+}
+
+.mobile-join-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label,
+.field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.form-field input[type='text'] {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: rgba(7, 16, 32, 0.85);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  outline: none;
+}
+
+.form-field input[type='text']:focus {
+  border-color: var(--brand-gold);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.22);
+}
+
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.avatar-chip {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.avatar-chip.is-selected {
+  border: 2px solid var(--brand-gold);
+  background: rgba(245, 166, 35, 0.18);
+  transform: scale(1.06);
+}
+
+.color-picker-row {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.color-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35);
+}
+
+.color-swatch.is-selected {
+  border-color: #ffffff;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.5);
+}
+
+.mobile-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 20px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #f5a623 0%, #f97316 100%);
+  color: #081224;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 12px 26px rgba(245, 166, 35, 0.35);
+}
+
+.mobile-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mobile-form-footnote {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- Mobile Ball Ticket ---------- */
+.mobile-ticket-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobile-joined-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(60, 227, 180, 0.16);
+  border: 1px solid rgba(60, 227, 180, 0.5);
+  color: #a7f3d0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mobile-win-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f5a623 0%, #f97316 100%);
+  color: #081224;
+}
+
+.mobile-win-banner strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.mobile-win-banner span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mobile-ball-stage {
+  padding: 12px 0;
+}
+
+.mobile-lotto-ball {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    inset -10px -12px 24px rgba(0, 0, 0, 0.4),
+    inset 10px 10px 24px rgba(255, 255, 255, 0.25);
+}
+
+.mobile-lotto-medallion {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #faf8f2;
+  border: 4px solid var(--brand-gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #081224;
+}
+
+.mobile-lotto-num {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.mobile-lotto-name {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-ticket-info {
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(7, 16, 32, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.mobile-ticket-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mobile-ticket-avatar {
+  font-size: 30px;
+}
+
+.mobile-ticket-player strong {
+  display: block;
+  font-size: 16px;
+}
+
+.mobile-ticket-player span {
+  font-size: 12px;
+  color: var(--brand-gold);
+  font-family: var(--font-mono);
+}
+
+.mobile-ticket-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.mobile-prizes-preview {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-prizes-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand-gold);
+}
+
+.mobile-prize-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.mobile-prize-rank {
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: #081224;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.mobile-prize-name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.mobile-prize-qty {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mobile-footer-links {
+  width: 100%;
+  text-align: center;
+}
+
+.mobile-link-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Responsive Tweaks ---------- */
+@media (max-width: 960px) {
+  .lottery-prizes-panel {
+    display: none;
+  }
+
+  .lottery-qr-panel {
+    width: 210px;
+    top: 128px;
+  }
+
+  .qr-frame {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lottery-qr-panel {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: 76px;
+    width: min(290px, 90vw);
+  }
+}

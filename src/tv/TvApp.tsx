@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { synthEngine } from '../audio/synthEngine'
 import { isStageMessage, postToStage } from '../protocol/remoteProtocol'
 import { getChannels, resolveChannelEmbedUrl } from '../services/channelService'
+import { getGuestProfile, isDisplayModeActive } from '../services/guestIdentity'
+import type { GuestProfile } from '../types/event'
 import { ChannelInfoDrawer } from './components/ChannelInfoDrawer'
 import { ChannelWall } from './components/ChannelWall'
+import { GuestCheckInGate } from './components/GuestCheckInGate'
 import { PowerOffScreen } from './components/PowerOffScreen'
 import { RemoteControl } from './components/RemoteControl'
 import { SignalWantedChannel } from './components/SignalWantedChannel'
@@ -47,6 +50,12 @@ export function TvApp() {
   const currentChannel = channels[currentIndex] ?? channels[0]
   const isTransitioning = power === 'transition-quick' || power === 'transition-full'
   const isLiveMounted = power === 'on' || isTransitioning
+
+  const [guestProfile, setGuestProfile] = useState<GuestProfile | null>(() => getGuestProfile())
+  const [displayMode, setDisplayMode] = useState<boolean>(() => isDisplayModeActive())
+  const [editProfileOpen, setEditProfileOpen] = useState(false)
+
+  const needsCheckIn = !guestProfile && !displayMode
 
   // Hydrate channels via unified data service (static JSON now, Supabase later)
   useEffect(() => {
@@ -216,6 +225,7 @@ export function TvApp() {
   // Global keyboard shortcuts (← → tune, 0-9 direct dial, G wall, I info, M mute, R remote, Esc close)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (needsCheckIn || editProfileOpen) return
       const target = event.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
 
@@ -296,6 +306,8 @@ export function TvApp() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [
+    needsCheckIn,
+    editProfileOpen,
     power,
     wallOpen,
     infoOpen,
@@ -325,7 +337,26 @@ export function TvApp() {
 
   return (
     <div className="tv-shell">
-      {power === 'intro' && (
+      {(needsCheckIn || editProfileOpen) && (
+        <GuestCheckInGate
+          existingProfile={guestProfile}
+          onComplete={(profile) => {
+            setGuestProfile(profile)
+            setDisplayMode(false)
+            setEditProfileOpen(false)
+            if (power === 'intro') {
+              handleTurnOnQuick()
+            }
+          }}
+          onSkipDisplayMode={() => {
+            setDisplayMode(true)
+            setEditProfileOpen(false)
+          }}
+          onClose={editProfileOpen ? () => setEditProfileOpen(false) : undefined}
+        />
+      )}
+
+      {!needsCheckIn && power === 'intro' && (
         <TvIntro
           initialChannel={currentChannel}
           channelCount={channels.length}
@@ -339,25 +370,67 @@ export function TvApp() {
         />
       )}
 
-      {power === 'off' && <PowerOffScreen onRestart={handleTurnOnQuick} />}
+      {!needsCheckIn && power === 'off' && <PowerOffScreen onRestart={handleTurnOnQuick} />}
 
       {/* Preload live channel behind the zooming transition overlay so there is zero blank flash */}
-      {isLiveMounted && (
+      {!needsCheckIn && isLiveMounted && (
         <div className="tv-viewport">
           {power === 'on' && (
             <div className="tv-top-bar">
-              <button
-                type="button"
-                className="tv-brand-chip"
-                onClick={() => {
-                  synthEngine.playClick()
-                  setWallOpen(true)
-                }}
-                title="打開頻道總覽 (G)"
-              >
-                <span className="tv-brand-dot" />
-                ENCORE CHINESE TAIPEI
-              </button>
+              <div className="tv-top-left-group">
+                <button
+                  type="button"
+                  className="tv-brand-chip"
+                  onClick={() => {
+                    synthEngine.playClick()
+                    setWallOpen(true)
+                  }}
+                  title="打開頻道總覽 (G)"
+                >
+                  <span className="tv-brand-dot" />
+                  ENCORE CHINESE TAIPEI
+                </button>
+
+                {guestProfile ? (
+                  <button
+                    type="button"
+                    className="tv-guest-chip"
+                    onClick={() => {
+                      synthEngine.playClick()
+                      setEditProfileOpen(true)
+                    }}
+                    title="點擊修改活動暱稱與代表色"
+                  >
+                    <span
+                      className="tv-guest-color-dot"
+                      style={{ backgroundColor: guestProfile.color }}
+                    />
+                    {guestProfile.avatar} {guestProfile.nickname}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="tv-guest-chip"
+                    onClick={() => {
+                      synthEngine.playClick()
+                      setEditProfileOpen(true)
+                    }}
+                    title="目前為大螢幕模式，點擊可登記玩家名牌"
+                  >
+                    📺 大螢幕模式
+                  </button>
+                )}
+
+                <a
+                  href={`${import.meta.env.BASE_URL}admin/`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tv-guest-chip"
+                  title="開啟主持人導播後台"
+                >
+                  🎛️ 後台
+                </a>
+              </div>
 
               <div className={`tv-osd ${osdVisible || digitBuffer || notFoundChannel ? '' : 'is-faded'}`}>
                 <div className={`tv-osd-number ${notFoundChannel ? 'is-error' : ''}`}>

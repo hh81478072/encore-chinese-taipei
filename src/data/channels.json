@@ -64,6 +64,22 @@
     "createdAt": "2026-12-04T00:00:00Z"
   },
   {
+    "id": "ch-2031-lottery",
+    "number": 2031,
+    "title": "樂透彩球大抽獎",
+    "subtitle": "3D 透明搖獎球機 × 手機掃碼即時加入與開獎",
+    "kind": "internal-stage",
+    "url": "./lottery/",
+    "author": "Encore Chinese Taipei Core",
+    "description": "專為真實派對與朋友聚會打造的 3D 樂透彩球抽獎頻道！觀眾手機掃描大螢幕 QR Code 輸入暱稱即可領取專屬彩球（防重複加入），主持人於 /admin/ 後台可即時修改 3 個獎品、鎖定報名並遠端搖球開獎。",
+    "tags": ["3D 彩球機", "手機互動", "現場抽獎"],
+    "status": "published",
+    "accentColor": "#F5A623",
+    "supportsRemoteProtocol": true,
+    "sourceUrl": "https://github.com/hh81478072/encore-chinese-taipei",
+    "createdAt": "2026-12-04T00:00:00Z"
+  },
+  {
     "id": "ch-2099-submit",
     "number": 2099,
     "title": "訊號徵求中 · 換你上台",
