@@ -1,12 +1,56 @@
+import {
+  BGM_BASS_DATA,
+  BGM_BPM,
+  BGM_LEAD_DATA,
+  BGM_TICKS_PER_BEAT,
+  BGM_TOTAL_TICKS,
+} from './bgmScore'
+
+interface CompiledNote {
+  durTicks: number
+  freq: number
+  primary: boolean
+}
+
+function midiToFreq(midi: number): number {
+  return 440 * Math.pow(2, (midi - 69) / 12)
+}
+
+function buildTickBuckets(flatData: readonly number[], totalTicks: number): CompiledNote[][] {
+  const buckets: CompiledNote[][] = Array.from({ length: totalTicks }, () => [])
+  for (let i = 0; i + 3 < flatData.length; i += 4) {
+    const tick = flatData[i]
+    const durTicks = flatData[i + 1]
+    const midi = flatData[i + 2]
+    const primary = flatData[i + 3] === 1
+    if (tick >= 0 && tick < totalTicks) {
+      buckets[tick].push({
+        durTicks,
+        freq: midiToFreq(midi),
+        primary,
+      })
+    }
+  }
+  return buckets
+}
+
+const LEAD_BUCKETS = buildTickBuckets(BGM_LEAD_DATA, BGM_TOTAL_TICKS)
+const BASS_BUCKETS = buildTickBuckets(BGM_BASS_DATA, BGM_TOTAL_TICKS)
+const TICK_SEC = 60 / (BGM_BPM * BGM_TICKS_PER_BEAT)
+
 /**
  * Pure Web Audio API 8-bit chiptune synthesizer for CH 2030 Super Wan-an 1-1.
- * Zero external audio assets required; syncs cleanly with TV host volume/mute.
+ * Plays the polyphonic MusicXML BGM (square lead + triangle bass) with
+ * lookahead scheduling and crisp NES-style sound effects.
  */
 class ChiptuneEngine {
   private ctx: AudioContext | null = null
   private masterGain: GainNode | null = null
+  private bgmGain: GainNode | null = null
+  private activeBgmOscs = new Set<OscillatorNode>()
   private bgmTimer: number | null = null
-  private bgmStep = 0
+  private bgmTick = 0
+  private nextTickTime = 0
   private volume = 0.65
   private muted = false
   private bgmPlaying = false
@@ -49,6 +93,41 @@ class ChiptuneEngine {
 
   public isMuted(): boolean {
     return this.muted
+  }
+
+  private scheduleBgmNote(
+    ctx: AudioContext,
+    bus: GainNode,
+    startTime: number,
+    duration: number,
+    freq: number,
+    type: OscillatorType,
+    gainLevel: number,
+  ): void {
+    const osc = ctx.createOscillator()
+    const env = ctx.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, startTime)
+
+    const attackEnd = startTime + 0.008
+    const sustainEnd = Math.max(attackEnd + 0.01, startTime + duration - 0.024)
+    const stopTime = startTime + duration
+
+    env.gain.setValueAtTime(0.0001, startTime)
+    env.gain.linearRampToValueAtTime(gainLevel, attackEnd)
+    env.gain.linearRampToValueAtTime(gainLevel * 0.78, sustainEnd)
+    env.gain.exponentialRampToValueAtTime(0.0001, stopTime)
+
+    osc.connect(env)
+    env.connect(bus)
+
+    this.activeBgmOscs.add(osc)
+    osc.onended = () => {
+      this.activeBgmOscs.delete(osc)
+    }
+
+    osc.start(startTime)
+    osc.stop(stopTime + 0.01)
   }
 
   private playTone(
@@ -115,46 +194,65 @@ class ChiptuneEngine {
 
   public startBgm(): void {
     if (this.bgmPlaying) return
-    this.ensureContext()
+    const ctx = this.ensureContext()
+    if (!ctx || !this.masterGain) return
+
     this.bgmPlaying = true
-    this.bgmStep = 0
+    this.bgmTick = 0
+    this.nextTickTime = ctx.currentTime + 0.04
 
-    // Cheerful original 8-bit overworld loop (C major / G7 bounce)
-    const melody: Array<number | null> = [
-      659.25, 659.25, null, 659.25, null, 523.25, 659.25, null,
-      783.99, null, null, null, 392.0, null, null, null,
-      523.25, null, null, 392.0, null, null, 329.63, null,
-      null, 440.0, null, 493.88, null, 466.16, 440.0, null,
-      392.0, 659.25, 783.99, 880.0, null, 698.46, 783.99, null,
-      659.25, null, 523.25, 587.33, 493.88, null, null, null,
-      523.25, null, 392.0, null, 659.25, 587.33, 523.25, null,
-      440.0, 523.25, 587.33, null, 783.99, null, null, null,
-    ]
-    const bass: Array<number | null> = [
-      130.81, null, 196.0, null, 130.81, null, 196.0, null,
-      196.0, null, 246.94, null, 196.0, null, 146.83, null,
-      130.81, null, 164.81, null, 196.0, null, 164.81, null,
-      174.61, null, 220.0, null, 196.0, null, 146.83, null,
-      130.81, null, 196.0, null, 174.61, null, 220.0, null,
-      164.81, null, 196.0, null, 146.83, null, 196.0, null,
-      130.81, null, 164.81, null, 196.0, null, 130.81, null,
-      174.61, null, 196.0, null, 130.81, null, 196.0, null,
-    ]
+    const bus = ctx.createGain()
+    bus.gain.value = 1
+    bus.connect(this.masterGain)
+    this.bgmGain = bus
 
-    const stepMs = 135
-    this.bgmTimer = window.setInterval(() => {
-      if (!this.bgmPlaying || this.muted) return
-      const idx = this.bgmStep % melody.length
-      const lead = melody[idx]
-      const low = bass[idx]
-      if (lead) {
-        this.playTone(lead, 0.11, 'square', 0.045)
+    const lookaheadSec = 0.15
+    const schedule = () => {
+      if (!this.bgmPlaying || !this.ctx || !this.bgmGain) return
+      const now = this.ctx.currentTime
+      // Prevent runaway catch-up if tab was backgrounded
+      if (this.nextTickTime < now - 0.3) {
+        this.nextTickTime = now + 0.02
       }
-      if (low) {
-        this.playTone(low, 0.13, 'triangle', 0.065)
+
+      while (this.nextTickTime < now + lookaheadSec) {
+        const tick = this.bgmTick % BGM_TOTAL_TICKS
+        if (!this.muted) {
+          const leadNotes = LEAD_BUCKETS[tick]
+          for (const n of leadNotes) {
+            const dur = Math.max(0.06, n.durTicks * TICK_SEC * 0.92)
+            this.scheduleBgmNote(
+              this.ctx,
+              this.bgmGain,
+              this.nextTickTime,
+              dur,
+              n.freq,
+              'square',
+              n.primary ? 0.042 : 0.02,
+            )
+          }
+
+          const bassNotes = BASS_BUCKETS[tick]
+          for (const n of bassNotes) {
+            const dur = Math.max(0.07, n.durTicks * TICK_SEC * 0.94)
+            this.scheduleBgmNote(
+              this.ctx,
+              this.bgmGain,
+              this.nextTickTime,
+              dur,
+              n.freq,
+              'triangle',
+              n.primary ? 0.072 : 0.036,
+            )
+          }
+        }
+        this.bgmTick = (this.bgmTick + 1) % BGM_TOTAL_TICKS
+        this.nextTickTime += TICK_SEC
       }
-      this.bgmStep += 1
-    }, stepMs)
+    }
+
+    schedule()
+    this.bgmTimer = window.setInterval(schedule, 35)
   }
 
   public stopBgm(): void {
@@ -162,6 +260,24 @@ class ChiptuneEngine {
     if (this.bgmTimer !== null) {
       window.clearInterval(this.bgmTimer)
       this.bgmTimer = null
+    }
+
+    for (const osc of this.activeBgmOscs) {
+      try {
+        osc.stop()
+      } catch {
+        // Ignore already-stopped oscillators
+      }
+    }
+    this.activeBgmOscs.clear()
+
+    if (this.bgmGain) {
+      try {
+        this.bgmGain.disconnect()
+      } catch {
+        // Ignore disconnect errors
+      }
+      this.bgmGain = null
     }
   }
 
