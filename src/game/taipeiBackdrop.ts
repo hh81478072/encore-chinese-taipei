@@ -1,3 +1,4 @@
+import { buildSunYatSenMemorialSprite } from './sunYatSenSprite'
 import { VIEW_HEIGHT, VIEW_WIDTH } from './types'
 
 /**
@@ -345,141 +346,6 @@ function buildTaipei101(): HTMLCanvasElement {
   px(ctx, 5, h - 21, 14, 21, glassMid)
   px(ctx, w - 20, h - 22, 16, 22, outline)
   px(ctx, w - 19, h - 21, 14, 21, glassDark)
-
-  return c
-}
-
-// ============================================================================
-// 3. 國父紀念館 (SUN YAT-SEN MEMORIAL HALL) — Sweeping Gold Roof (144 x 86)
-// ============================================================================
-
-function buildSunYatSenHall(): HTMLCanvasElement {
-  const w = 144
-  const h = 86
-  const [c, ctx] = createCanvas(w, h)
-  const cx = 72
-  const outline = '#2B2218'
-  const goldTop = '#FCE068'
-  const goldMid = '#E8A828'
-  const goldDark = '#B47412'
-  const cream = '#F4EFE4'
-  const creamShade = '#D4CCBC'
-  const bay = '#383C4A'
-
-  // Iconic swooping upturned golden palace roof!
-  const roofOutline: Array<[number, number]> = [
-    [cx - 32, 12],
-    [cx + 32, 12],
-    [w - 2, 26],
-    [w - 8, 40],
-    [8, 40],
-    [2, 26],
-  ]
-  fillPixelPolygon(ctx, roofOutline, outline)
-
-  const roofBody: Array<[number, number]> = [
-    [cx - 31, 14],
-    [cx + 31, 14],
-    [w - 4, 27],
-    [w - 10, 38],
-    [10, 38],
-    [4, 27],
-  ]
-  fillPixelPolygon(ctx, roofBody, goldMid)
-
-  // Upturned winged tips on left & right eaves
-  fillPixelPolygon(
-    ctx,
-    [
-      [0, 22],
-      [14, 28],
-      [10, 34],
-      [2, 28],
-    ],
-    outline,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
-      [2, 24],
-      [13, 28],
-      [10, 32],
-      [4, 28],
-    ],
-    goldTop,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
-      [w, 22],
-      [w - 14, 28],
-      [w - 10, 34],
-      [w - 2, 28],
-    ],
-    outline,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
-      [w - 2, 24],
-      [w - 13, 28],
-      [w - 10, 32],
-      [w - 4, 28],
-    ],
-    goldTop,
-  )
-
-  // Sunlit roof tile ridges
-  px(ctx, cx - 30, 14, 60, 3, goldTop)
-  for (let i = -5; i <= 5; i += 1) {
-    drawPixelLine(ctx, cx + i * 5, 16, cx + i * 10, 38, goldDark, 1)
-  }
-
-  // Signature central arched roof cutout / front gable above main entrance
-  fillPixelPolygon(
-    ctx,
-    [
-      [cx - 22, 39],
-      [cx, 25],
-      [cx + 22, 39],
-    ],
-    outline,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
-      [cx - 19, 39],
-      [cx, 28],
-      [cx + 19, 39],
-    ],
-    cream,
-  )
-  px(ctx, cx - 8, 33, 16, 4, '#243C6E')
-  px(ctx, cx - 6, 34, 12, 2, goldTop)
-
-  // Main colonnade hall body
-  px(ctx, 14, 39, w - 28, 36, outline)
-  px(ctx, 15, 40, w - 30, 35, bay)
-
-  // Crisp tall cream exterior columns
-  for (let i = 0; i < 11; i += 1) {
-    const colX = 17 + i * 10
-    px(ctx, colX, 40, 4, 35, cream)
-    px(ctx, colX + 3, 40, 1, 35, creamShade)
-  }
-  // Horizontal gallery balcony mid-beam
-  px(ctx, 15, 56, w - 30, 3, cream)
-  px(ctx, 15, 59, w - 30, 2, creamShade)
-
-  // Broad monumental podium & grand stone staircase
-  px(ctx, 6, 74, w - 12, 12, outline)
-  px(ctx, 7, 75, w - 14, 11, creamShade)
-  px(ctx, 7, 75, w - 14, 2, cream)
-  // Central staircase steps
-  for (let s = 0; s < 4; s += 1) {
-    px(ctx, cx - 26 - s * 2, 76 + s * 2, 52 + s * 4, 1, '#FFFFFF')
-    px(ctx, cx - 26 - s * 2, 77 + s * 2, 52 + s * 4, 1, '#9E978B')
-  }
 
   return c
 }
@@ -1170,7 +1036,7 @@ export function getTaipeiBackdrop(): TaipeiBackdropBank {
   cachedBackdrop = {
     taipeiCityHall: buildTaipeiCityHall(),
     taipei101: buildTaipei101(),
-    sunYatSenHall: buildSunYatSenHall(),
+    sunYatSenHall: buildSunYatSenMemorialSprite(),
     cksMemorialHall: buildCKSMemorialHall(),
     presidentialOffice: buildPresidentialOffice(),
     nvidiaHQ: buildNvidiaHQ(),
