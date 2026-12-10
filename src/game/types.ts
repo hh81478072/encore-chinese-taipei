@@ -49,13 +49,14 @@ export interface PlayerState {
   deadTimer: number
 }
 
-export type EnemyKind = 'goomba' | 'koopa'
+export type EnemyKind = 'goomba' | 'koopa' | 'bluebird'
 
 export interface EnemyState {
   id: number
   kind: EnemyKind
   x: number
   y: number
+  baseY: number
   vx: number
   vy: number
   w: number
@@ -66,6 +67,7 @@ export interface EnemyState {
   squishTimer: number
   shellMode: 'walking' | 'shell-idle' | 'shell-sliding'
   animTime: number
+  hopTimer: number
   comboCount: number
 }
 

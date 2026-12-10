@@ -5,6 +5,7 @@ import {
   FLAGPOLE_COL,
   GROUND_ROW,
   JENSEN_COL,
+  LEVEL_PITS,
   VICTORY_DIALOGUE,
   buildLevel11,
   colToX,
@@ -281,23 +282,28 @@ export class SuperWananEngine {
 
     this.enemies = this.level.enemySpawns
       .filter((spawn) => !useCheckpoint || spawn.col >= CHECKPOINT_COL + 3)
-      .map((spawn) => ({
-        id: this.nextEntityId++,
-        kind: spawn.kind,
-        x: colToX(spawn.col),
-        y: rowToY(spawn.row),
-        vx: -38,
-        vy: 0,
-        w: 14,
-        h: 15,
-        facing: -1,
-        active: false,
-        alive: true,
-        squishTimer: 0,
-        shellMode: 'walking',
-        animTime: 0,
-        comboCount: 0,
-      }))
+      .map((spawn) => {
+        const startY = rowToY(spawn.row)
+        return {
+          id: this.nextEntityId++,
+          kind: spawn.kind,
+          x: colToX(spawn.col),
+          y: startY,
+          baseY: startY,
+          vx: spawn.kind === 'bluebird' ? -56 : -38,
+          vy: 0,
+          w: 14,
+          h: spawn.kind === 'bluebird' ? 12 : 15,
+          facing: -1,
+          active: false,
+          alive: true,
+          squishTimer: 0,
+          shellMode: 'walking',
+          animTime: spawn.kind === 'bluebird' ? (spawn.col % 5) * 1.1 : 0,
+          comboCount: 0,
+          hopTimer: spawn.kind === 'koopa' ? 0.85 : 0,
+        }
+      })
 
     this.phase = targetPhase
     this.pushHud()
@@ -492,8 +498,9 @@ export class SuperWananEngine {
       p.walkAnimTime = 0
     }
 
-    // Fell into a pit!
-    if (p.y > VIEW_HEIGHT + 24) {
+    // Fell into the orange-and-white striped water pit!
+    if (p.y + p.h > rowToY(GROUND_ROW) + 16 || p.y > VIEW_HEIGHT + 24) {
+      this.spawnWaterSplash(p.x + p.w / 2, rowToY(GROUND_ROW) + 6, 18)
       this.triggerDeath()
     }
   }
@@ -741,6 +748,10 @@ export class SuperWananEngine {
       if (!enemy.alive) {
         if (enemy.squishTimer > 0) {
           enemy.squishTimer -= dt
+          if (enemy.kind === 'bluebird') {
+            enemy.vy = Math.min(MAX_FALL_SPEED, enemy.vy + 460 * dt)
+            enemy.y += enemy.vy * dt
+          }
         }
         continue
       }
@@ -755,7 +766,18 @@ export class SuperWananEngine {
 
       enemy.animTime += dt * 6
 
-      if (enemy.shellMode !== 'shell-idle') {
+      if (enemy.kind === 'bluebird') {
+        // Flying Bluebird swoops in a graceful sinusoidal wave through the air
+        enemy.x += enemy.vx * dt
+        enemy.y = enemy.baseY + Math.sin(enemy.animTime * 0.72) * 15
+        enemy.facing = enemy.vx >= 0 ? 1 : -1
+
+        if (enemy.x < this.cameraX - 64 || enemy.x < -32) {
+          enemy.alive = false
+          enemy.squishTimer = 0
+          continue
+        }
+      } else if (enemy.shellMode !== 'shell-idle') {
         enemy.vy = Math.min(MAX_FALL_SPEED, enemy.vy + GRAVITY_FALL * dt)
         const prevVx = enemy.vx
         enemy.x += enemy.vx * dt
@@ -767,27 +789,38 @@ export class SuperWananEngine {
           }
         }
         enemy.y += enemy.vy * dt
-        this.resolveSimpleVerticalTiles(enemy)
+        const grounded = this.resolveSimpleVerticalTiles(enemy)
+
+        // Green Frog (koopa) periodically hops along the street!
+        if (enemy.kind === 'koopa' && enemy.shellMode === 'walking' && grounded) {
+          enemy.hopTimer -= dt
+          if (enemy.hopTimer <= 0) {
+            enemy.vy = -126
+            enemy.hopTimer = 1.15
+          }
+        }
       } else {
         enemy.vy = Math.min(MAX_FALL_SPEED, enemy.vy + GRAVITY_FALL * dt)
         enemy.y += enemy.vy * dt
         this.resolveSimpleVerticalTiles(enemy)
       }
 
-      // Fell into pit
-      if (enemy.y > VIEW_HEIGHT + 32) {
+      // Ground enemies falling into the orange-and-white striped pit water
+      if (enemy.kind !== 'bluebird' && enemy.y + enemy.h > rowToY(GROUND_ROW) + 14) {
+        this.spawnWaterSplash(enemy.x + enemy.w / 2, rowToY(GROUND_ROW) + 6, 10)
         enemy.alive = false
         enemy.squishTimer = 0
         continue
       }
 
-      // Sliding shell bowling into other enemies!
+      // Sliding frog-ball bowling into other enemies!
       if (enemy.shellMode === 'shell-sliding') {
         for (const other of this.enemies) {
           if (other.id === enemy.id || !other.alive || !other.active) continue
           if (this.overlaps(enemy, other)) {
             other.alive = false
-            other.squishTimer = 0.05
+            other.squishTimer = other.kind === 'bluebird' ? 0.65 : 0.05
+            if (other.kind === 'bluebird') other.vy = 80
             enemy.comboCount += 1
             const pts = Math.min(1000, 200 * Math.pow(2, enemy.comboCount - 1))
             this.score += pts
@@ -804,7 +837,7 @@ export class SuperWananEngine {
         const isStomping = p.vy > 0 && playerBottom <= stompThreshold + 5
 
         if (enemy.kind === 'koopa' && enemy.shellMode === 'shell-idle') {
-          // Kick stationary shell!
+          // Kick stationary curled frog ball!
           const kickDir = p.x + p.w / 2 < enemy.x + enemy.w / 2 ? 1 : -1
           enemy.shellMode = 'shell-sliding'
           enemy.vx = kickDir * 210
@@ -815,22 +848,29 @@ export class SuperWananEngine {
           chiptune.playShellKick()
           this.spawnFloatingScore(enemy.x, enemy.y - 8, '400')
         } else if (isStomping) {
-          p.vy = -215
+          p.vy = -220
           p.onGround = false
           if (enemy.kind === 'goomba') {
             enemy.alive = false
             enemy.squishTimer = 0.45
             this.score += 100
             chiptune.playStomp()
-            this.spawnFloatingScore(enemy.x, enemy.y - 6, '100')
+            this.spawnFloatingScore(enemy.x, enemy.y - 6, '100', '#2BA8F5')
+          } else if (enemy.kind === 'bluebird') {
+            enemy.alive = false
+            enemy.squishTimer = 0.7
+            enemy.vy = 90
+            this.score += 200
+            chiptune.playStomp()
+            this.spawnFloatingScore(enemy.x, enemy.y - 6, '200', '#1E8AE8')
           } else if (enemy.shellMode === 'walking') {
             enemy.shellMode = 'shell-idle'
             enemy.vx = 0
             this.score += 200
             chiptune.playStomp()
-            this.spawnFloatingScore(enemy.x, enemy.y - 6, '200')
+            this.spawnFloatingScore(enemy.x, enemy.y - 6, '200', '#32B848')
           } else {
-            // Stop sliding shell
+            // Stop sliding frog ball
             enemy.shellMode = 'shell-idle'
             enemy.vx = 0
             chiptune.playStomp()
@@ -982,7 +1022,7 @@ export class SuperWananEngine {
   // HELPERS & EFFECTS
   // ============================================================================
 
-  private resolveSimpleVerticalTiles(entity: { x: number; y: number; w: number; h: number; vy: number }): void {
+  private resolveSimpleVerticalTiles(entity: { x: number; y: number; w: number; h: number; vy: number }): boolean {
     const leftCol = Math.floor((entity.x + 1) / TILE_SIZE)
     const rightCol = Math.floor((entity.x + entity.w - 1) / TILE_SIZE)
     if (entity.vy >= 0) {
@@ -991,10 +1031,11 @@ export class SuperWananEngine {
         if (this.isSolidAt(c, bottomRow)) {
           entity.y = bottomRow * TILE_SIZE - entity.h
           entity.vy = 0
-          break
+          return true
         }
       }
     }
+    return false
   }
 
   private getTile(col: number, row: number): TileKind {
@@ -1061,6 +1102,24 @@ export class SuperWananEngine {
         color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
         life: 1.4 + Math.random() * 0.9,
         maxLife: 2.3,
+      })
+    }
+  }
+
+  private spawnWaterSplash(x: number, y: number, count: number): void {
+    const splashColors = ['#F26522', '#FFFFFF', '#FF8A3D', '#FFFFFF']
+    for (let i = 0; i < count; i += 1) {
+      const angle = -Math.PI * 0.18 - Math.random() * Math.PI * 0.64
+      const speed = 55 + Math.random() * 110
+      this.confetti.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 20,
+        size: Math.random() > 0.45 ? 3 : 2,
+        color: splashColors[i % splashColors.length],
+        life: 0.55 + Math.random() * 0.35,
+        maxLife: 0.9,
       })
     }
   }
@@ -1142,7 +1201,10 @@ export class SuperWananEngine {
       }
     }
 
-    // 3. Checkpoint sign (subtle pixel flag marker at midpoint col 96)
+    // 2.5 Animated orange-and-white striped pit water (沈伯洋飄帶配色)
+    this.drawPitWater(ctx, camX)
+
+    // 3. Checkpoint sign (ceremonial ribbon-cutting in front of Taipei Dome)
     this.drawCheckpointPost(ctx)
 
     // 4. Items (Power-up Mushrooms & Popping Coins)
@@ -1221,6 +1283,47 @@ export class SuperWananEngine {
         return t.pipeBR
       default:
         return null
+    }
+  }
+
+  /**
+   * Animated 8-bit orange-and-white striped pit water (參考沈伯洋飄帶橘白配色).
+   */
+  private drawPitWater(ctx: CanvasRenderingContext2D, camX: number): void {
+    const waterTop = rowToY(GROUND_ROW) + 5
+    const waterBottom = VIEW_HEIGHT
+    const scroll = this.animClock * 16
+
+    for (const [startCol, endCol] of LEVEL_PITS) {
+      const pitX = startCol * TILE_SIZE
+      const pitW = (endCol - startCol + 1) * TILE_SIZE
+      if (pitX + pitW < camX - 8 || pitX > camX + this.viewWidth + 8) continue
+
+      for (let dx = 0; dx < pitW; dx += 2) {
+        const wx = pitX + dx
+        const wave = Math.round(Math.sin(this.animClock * 5.2 + dx * 0.34) * 1.35)
+        const crestY = waterTop + wave
+
+        // Crisp 8-bit dark wave crest outline
+        ctx.fillStyle = '#8C2D08'
+        ctx.fillRect(wx, crestY - 1, 2, 1)
+
+        // Flowing alternating orange (#F26522 / #FF8A3D) and white (#FFFFFF) ribbon water
+        for (let py = crestY; py < waterBottom; py += 2) {
+          const depth = py - crestY
+          const stripeIdx = Math.floor((dx * 0.65 + depth * 1.15 - scroll) / 5.5)
+          const isOrange = ((stripeIdx % 2) + 2) % 2 === 0
+
+          if (depth < 2) {
+            ctx.fillStyle = isOrange ? '#FF8A3D' : '#FFFFFF'
+          } else if (depth > 16) {
+            ctx.fillStyle = isOrange ? '#C94810' : '#DCE6F0'
+          } else {
+            ctx.fillStyle = isOrange ? '#F26522' : '#FFFFFF'
+          }
+          ctx.fillRect(wx, py, 2, Math.min(2, waterBottom - py))
+        }
+      }
     }
   }
 
@@ -1455,6 +1558,25 @@ export class SuperWananEngine {
         } else {
           const frame = Math.floor(enemy.animTime) % 2 === 0 ? eSprites.goomba1 : eSprites.goomba2
           ctx.drawImage(frame, ex, ey)
+        }
+      } else if (enemy.kind === 'bluebird') {
+        const flap = Math.floor(enemy.animTime * 1.4) % 2 === 0
+        const frame =
+          enemy.facing >= 0
+            ? flap
+              ? eSprites.bluebird1R
+              : eSprites.bluebird2R
+            : flap
+              ? eSprites.bluebird1L
+              : eSprites.bluebird2L
+        if (!enemy.alive) {
+          ctx.save()
+          ctx.translate(ex + frame.width / 2, ey + frame.height / 2)
+          ctx.scale(1, -1)
+          ctx.drawImage(frame, -frame.width / 2, -frame.height / 2)
+          ctx.restore()
+        } else {
+          ctx.drawImage(frame, ex, ey - 2)
         }
       } else {
         if (enemy.shellMode !== 'walking') {

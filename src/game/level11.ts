@@ -57,6 +57,12 @@ export function isSolidTile(tile: TileKind): boolean {
  * - Gap pyramid + final stretch + iconic 8-step grand staircase
  * - Flagpole leading directly to Pixel Jensen Huang at the finish plaza!
  */
+export const LEVEL_PITS: ReadonlyArray<readonly [number, number]> = [
+  [69, 70], // Pit 1 (2 tiles)
+  [86, 88], // Pit 2 (3 tiles)
+  [153, 154], // Pit 3 (2 tiles)
+]
+
 export function buildLevel11(): LevelData {
   const tiles: TileKind[][] = Array.from({ length: LEVEL_ROWS }, () =>
     Array.from({ length: LEVEL_COLS }, () => 'empty' as TileKind),
@@ -68,13 +74,8 @@ export function buildLevel11(): LevelData {
     tiles[row][col] = kind
   }
 
-  // 1. Ground across entire stage except the 3 iconic World 1-1 pits
-  const pits: Array<[number, number]> = [
-    [69, 70], // Pit 1 (2 tiles)
-    [86, 88], // Pit 2 (3 tiles)
-    [153, 154], // Pit 3 (2 tiles)
-  ]
-  const isPit = (col: number) => pits.some(([start, end]) => col >= start && col <= end)
+  // 1. Ground across entire stage except the 3 iconic World 1-1 pits (filled with orange-white water!)
+  const isPit = (col: number) => LEVEL_PITS.some(([start, end]) => col >= start && col <= end)
 
   for (let c = 0; c < LEVEL_COLS; c += 1) {
     if (!isPit(c)) {
@@ -198,21 +199,28 @@ export function buildLevel11(): LevelData {
   // 8. Flagpole base block at col 198, row 12
   setTile(FLAGPOLE_COL, GROUND_ROW - 1, 'hard')
 
-  // Classic World 1-1 enemy placement (paced for fun & fairness!)
+  // World 1-1 enemy placement: 小水滴人 (goomba), 綠色青蛙 (koopa), 飛行青鳥 (bluebird)!
   const enemySpawns: EnemySpawn[] = [
     { kind: 'goomba', col: 22, row: GROUND_ROW - 1 },
-    { kind: 'goomba', col: 41, row: GROUND_ROW - 1 },
+    { kind: 'bluebird', col: 34, row: 9 }, // Early Flying Bluebird swooping between pipe 1 & 2!
+    { kind: 'koopa', col: 41, row: GROUND_ROW - 1 }, // Green Frog hopping between pipes!
+    { kind: 'bluebird', col: 49, row: 7 }, // Flying Bluebird swooping over pipe 3!
     { kind: 'goomba', col: 51, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 53, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 81, row: 4 }, // Walking along the high brick runway!
     { kind: 'goomba', col: 83, row: 4 },
+    { kind: 'bluebird', col: 89, row: 7 }, // Flying Bluebird over Pit 2!
     { kind: 'goomba', col: 97, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 99, row: GROUND_ROW - 1 },
-    { kind: 'koopa', col: 107, row: GROUND_ROW - 1 }, // Classic Koopa for shell bowling!
+    { kind: 'koopa', col: 107, row: GROUND_ROW - 1 }, // Green Frog for shell/ball bowling!
+    { kind: 'bluebird', col: 115, row: 8 }, // Flying Bluebird near CKS Hall!
     { kind: 'goomba', col: 114, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 116, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 124, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 126, row: GROUND_ROW - 1 },
+    { kind: 'bluebird', col: 146, row: 7 }, // Flying Bluebird over the stone pyramids!
+    { kind: 'koopa', col: 166, row: GROUND_ROW - 1 }, // Green Frog on final stretch!
+    { kind: 'bluebird', col: 173, row: 7 }, // Flying Bluebird before the finale stairs!
     { kind: 'goomba', col: 174, row: GROUND_ROW - 1 },
     { kind: 'goomba', col: 176, row: GROUND_ROW - 1 },
   ]

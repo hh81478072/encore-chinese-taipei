@@ -108,14 +108,19 @@ const TILE_PALETTE: Palette = {
 
 const ENEMY_PALETTE: Palette = {
   K: '#161214', // outline
-  C: '#A84E24', // goomba chestnut head
-  c: '#D87C44', // goomba highlight
-  S: '#F8D4A8', // goomba stem/face
-  W: '#FFFFFF', // eyes
-  G: '#26B84C', // koopa green shell
-  g: '#86F468', // koopa shell highlight
-  Y: '#F7C948', // koopa skin yellow
-  y: '#D49A20', // koopa shadow
+  D: '#2BA8F5', // water-drop main cyan-blue
+  d: '#8BE0FF', // water-drop glossy highlight
+  b: '#146AB8', // water-drop deep shade
+  S: '#F8D4A8', // mushroom stem
+  W: '#FFFFFF', // eyes / white belly
+  G: '#32B848', // frog vivid green
+  g: '#86F266', // frog bright highlight
+  f: '#1A782C', // frog dark shadow
+  L: '#F5EEB4', // frog pale cream belly
+  A: '#1E8AE8', // bluebird vivid azure
+  a: '#78CCFF', // bluebird bright sky highlight
+  z: '#0E4E96', // bluebird wing shadow
+  B: '#F8BC28', // bluebird golden beak
   R: '#E63232', // mushroom red cap
   r: '#FF7070', // mushroom shine
   M: '#F8D878', // coin gold
@@ -124,25 +129,25 @@ const ENEMY_PALETTE: Palette = {
 }
 
 // ============================================================================
-// PIXEL CHIANG WAN-AN (SMALL FORM: 16x22)
+// PIXEL CHIANG WAN-AN (SMALL FORM: 16x22 — Facing RIGHT cleanly!)
 // ============================================================================
 
 const WANAN_SMALL_IDLE = [
   '....KKKKKKKK....',
-  '...KHHhhHHHHK...',
+  '...KHHHHhhHHK...',
+  '..KHHHHHhhHHHK..',
   '..KHHHhhHHHHHK..',
-  '..KHHHHHHhhHHK..',
-  '..KHSSSSSSSHHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
-  '....KKWWRWKK....',
-  '...KNNWRRWNNK...',
-  '..KnnNWRRWNNnK..',
-  '..KNNNWWRWNNNK..',
-  '..KSnNWRRWNSnK..',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
+  '....KKKWWRWK....',
+  '...KNNNWRRWNK...',
+  '..KnnNNWRRWNnK..',
+  '..KNNNNWWRWNNK..',
+  '..KSnNNWRRWSnK..',
   '..KSKNdNNdNKSK..',
   '...KKNNNNNNKK...',
   '....KNNKKNNK....',
@@ -154,19 +159,19 @@ const WANAN_SMALL_IDLE = [
 
 const WANAN_SMALL_WALK1 = [
   '....KKKKKKKK....',
-  '...KHHhhHHHHK...',
+  '...KHHHHhhHHK...',
+  '..KHHHHHhhHHHK..',
   '..KHHHhhHHHHHK..',
-  '..KHHHHHHhhHHK..',
-  '..KHSSSSSSSHHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
-  '....KKWWRWKK....',
-  '...KNNWRRWNNK...',
-  '..KnnNWRRWNNnK..',
-  '.KSNNNWWRWNNNSK.',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
+  '....KKKWWRWK....',
+  '...KNNNWRRWNK...',
+  '..KnnNNWRRWNnK..',
+  '.KSNNNNWWRWNNSK.',
   '.KSSKNWRRWNKSSK.',
   '..KKKNdNNdNKKK..',
   '....KNNNNNNK....',
@@ -180,20 +185,20 @@ const WANAN_SMALL_WALK1 = [
 const WANAN_SMALL_WALK2 = [
   '................',
   '....KKKKKKKK....',
-  '...KHHhhHHHHK...',
+  '...KHHHHhhHHK...',
+  '..KHHHHHhhHHHK..',
   '..KHHHhhHHHHHK..',
-  '..KHHHHHHhhHHK..',
-  '..KHSSSSSSSHHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
-  '....KKWWRWKK....',
-  '...KNNWRRWNNK...',
-  '..KnnNWRRWNNnK..',
-  '..KNNNWWRWNNNK..',
-  '..KSnNWRRWNSnK..',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
+  '....KKKWWRWK....',
+  '...KNNNWRRWNK...',
+  '..KnnNNWRRWNnK..',
+  '..KNNNNWWRWNNK..',
+  '..KSnNNWRRWSnK..',
   '...KKNdNNdNKK...',
   '....KNNNNNNK....',
   '....KNNKKNNK....',
@@ -205,15 +210,15 @@ const WANAN_SMALL_WALK2 = [
 const WANAN_SMALL_JUMP = [
   '..........KKK...',
   '....KKKKKKSSK...',
-  '...KHHhhHHNSK...',
+  '...KHHHHhhNSK...',
+  '..KHHHHHhhNNK...',
   '..KHHHhhHHNNK...',
-  '..KHHHHHHhhNK...',
-  '..KHSSSSSSSHK...',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSK...',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
   '...KKKWWRWNNK...',
   '..KnnNWRRWNNK...',
   '.KSNNNWWRWNNK...',
@@ -229,15 +234,15 @@ const WANAN_SMALL_JUMP = [
 
 const WANAN_SMALL_SKID = [
   '....KKKKKKKK....',
-  '...KHHhhHHHHK...',
+  '...KHHHHhhHHK...',
+  '..KHHHHHhhHHHK..',
   '..KHHHhhHHHHHK..',
-  '..KHHHHHHhhHHK..',
-  '..KHSSSSSSSHHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
   '...KKKWWRWKK....',
   '..KNNNWRRWNNK...',
   '.KSnnNWRRWNNnK..',
@@ -278,28 +283,28 @@ const WANAN_SMALL_HURT = [
 ]
 
 // ============================================================================
-// PIXEL CHIANG WAN-AN (SUPER FORM: 16x28 — Golden Lapel Pin + Extra Dashing!)
+// PIXEL CHIANG WAN-AN (SUPER FORM: 16x28 — Facing RIGHT cleanly!)
 // ============================================================================
 
 const WANAN_SUPER_IDLE = [
   '....KKKKKKKK....',
-  '...KHHhhHHHHK...',
+  '...KHHHHhhHHK...',
+  '..KHHHHHhhHHHK..',
   '..KHHHhhHHHHHK..',
-  '..KHHHHHHhhHHK..',
-  '..KHHSSSSSSHHK..',
-  '..KHSSSSSSSSHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSSK..',
+  '..KHHSSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
-  '....KKWWRWKK....',
-  '...KNNWRRWNNK...',
-  '..KnnNWRRWNGnK..',
-  '..KCCNWRRWNGCK..',
-  '..KNNNWWRWNNNK..',
-  '..KNNNWRRWNNNK..',
-  '..KSnNWRRWNSnK..',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
+  '....KKKWWRWK....',
+  '...KNNNWRRWNK...',
+  '..KnnNNWRRWGnK..',
+  '..KCCNNWRRWGCK..',
+  '..KNNNNWWRWNNK..',
+  '..KNNNNWRRWNNK..',
+  '..KSnNNWRRWSnK..',
   '..KSKNdNNdNKSK..',
   '..KSKNNNNNNKSK..',
   '...KKNNNNNNKK...',
@@ -314,21 +319,21 @@ const WANAN_SUPER_IDLE = [
 
 const WANAN_SUPER_WALK1 = [
   '....KKKKKKKK....',
-  '...KHHhhHHHHK...',
+  '...KHHHHhhHHK...',
+  '..KHHHHHhhHHHK..',
   '..KHHHhhHHHHHK..',
-  '..KHHHHHHhhHHK..',
-  '..KHHSSSSSSHHK..',
-  '..KHSSSSSSSSHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSSK..',
+  '..KHHSSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
-  '....KKWWRWKK....',
-  '...KNNWRRWNNK...',
-  '..KnnNWRRWNGnK..',
-  '.KCCNNWRRWNGCCK.',
-  '.KSNNNWWRWNNNSK.',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
+  '....KKKWWRWK....',
+  '...KNNNWRRWNK...',
+  '..KnnNNWRRWGnK..',
+  '.KCCNNNWRRWGCCK.',
+  '.KSNNNNWWRWNNSK.',
   '.KSSKNWRRWNKSSK.',
   '..KKKNdNNdNKKK..',
   '....KNNNNNNK....',
@@ -346,16 +351,16 @@ const WANAN_SUPER_WALK1 = [
 const WANAN_SUPER_JUMP = [
   '..........KKK...',
   '....KKKKKKSSK...',
-  '...KHHhhHHNSK...',
+  '...KHHHHhhNSK...',
+  '..KHHHHHhhNNK...',
   '..KHHHhhHHNNK...',
-  '..KHHHHHHhhNK...',
-  '..KHHSSSSSSHK...',
-  '..KHSSSSSSSSHK..',
-  '..KSSESSSESSSK..',
-  '..KSSEWSSEWSSK..',
+  '..KHHHSSSSSSK...',
+  '..KHHSSSSSSSSK..',
+  '..KHHSWESSWESK..',
+  '..KSHSSESSSESK..',
   '..KSSSSSSSSSSK..',
-  '..KsSSKWWKSSsK..',
-  '...KssSSSSssK...',
+  '..KsSSSSKWWKSK..',
+  '...KssSSSSSSK...',
   '...KKKWWRWNNK...',
   '..KnnNWRRWNGK...',
   '.KCCNNWWRWNGK...',
@@ -688,42 +693,46 @@ const TILE_PIPE_BR = [
 // ENEMIES & ITEMS (16x16)
 // ============================================================================
 
+// ============================================================================
+// ENEMIES: 小水滴人 (Water-Drop), 綠色青蛙 (Green Frog), 飛行青鳥 (Bluebird)
+// ============================================================================
+
 const GOOMBA_WALK1 = [
-  '.....KKKKKK.....',
-  '....KCCccCCK....',
-  '...KCCCccCCCK...',
-  '..KCCCCCCCCCCK..',
-  '.KCCKKCCCCKKCCK.',
-  '.KCCKWKCCKWKCCK.',
-  'KCCCKWKCCKWKCCCK',
-  'KCCCCCCCCCCCCCCK',
-  'KCCCCKKKKKKCCCCK',
-  '.KKKKSSSSSSKKKK.',
-  '...KSSSSSSSSK...',
-  '...KSSSSSSSSK...',
-  '..KKKKSSSSKKKK..',
-  '.KKKKKSSSSKKKK..',
-  '.KKKKK....KKK...',
-  '..KKK...........',
+  '.......KK.......',
+  '......KddK......',
+  '.....KddDDK.....',
+  '....KddDDDDK....',
+  '...KddDDDDDDK...',
+  '..KddDDDDDDDDK..',
+  '..KDDKWKDDKWKDK.',
+  '.KDDDKWKDDKWKDDK',
+  '.KDDDDDDDDDDDDDK',
+  '.KDDDDKKKKKDDDDK',
+  '.KbbDDDDDDDDDbbK',
+  '..KbbbDDDDDDbbK.',
+  '...KKbbbbbbbbKK.',
+  '..KbbK....KbbK..',
+  '.KbbbK....KbbK..',
+  '.KKKK......KK...',
 ]
 
 const GOOMBA_WALK2 = [
-  '.....KKKKKK.....',
-  '....KCCccCCK....',
-  '...KCCCccCCCK...',
-  '..KCCCCCCCCCCK..',
-  '.KCCKKCCCCKKCCK.',
-  '.KCCKWKCCKWKCCK.',
-  'KCCCKWKCCKWKCCCK',
-  'KCCCCCCCCCCCCCCK',
-  'KCCCCKKKKKKCCCCK',
-  '.KKKKSSSSSSKKKK.',
-  '...KSSSSSSSSK...',
-  '...KSSSSSSSSK...',
-  '..KKKKSSSSKKKK..',
-  '..KKKKSSSSKKKKK.',
-  '...KKK....KKKKK.',
-  '...........KKK..',
+  '.......KK.......',
+  '......KddK......',
+  '.....KddDDK.....',
+  '....KddDDDDK....',
+  '...KddDDDDDDK...',
+  '..KddDDDDDDDDK..',
+  '..KDDKWKDDKWKDK.',
+  '.KDDDKWKDDKWKDDK',
+  '.KDDDDDDDDDDDDDK',
+  '.KDDDDKKKKKDDDDK',
+  '.KbbDDDDDDDDDbbK',
+  '..KbbbDDDDDDbbK.',
+  '...KKbbbbbbbbKK.',
+  '....KbbKKbbK....',
+  '....KbbKKbbbK...',
+  '.....KK..KKKK...',
 ]
 
 const GOOMBA_SQUISH = [
@@ -735,54 +744,56 @@ const GOOMBA_SQUISH = [
   '................',
   '................',
   '................',
-  '..KKKKKKKKKKKK..',
-  '.KCCccCCCCccCCK.',
-  'KCCKWKCCCCKWKCCK',
-  'KCCCCCCCCCCCCCCK',
-  'KCCKKKKKKKKKKCCK',
-  '.KKSSSSSSSSSSKK.',
-  '..KKKKKKKKKKKK..',
+  '................',
+  '...KKKKKKKKKK...',
+  '.KKddDDDDDDddKK.',
+  'KddDKWKDDKWKDDDK',
+  'KDDDDDDDDDDDDDDK',
+  'KbbbDDKKKKDDbbbK',
+  '.KKKKKKKKKKKKKK.',
   '................',
 ]
 
+// 綠色青蛙 (Green Frog — Facing RIGHT, flipped automatically for LEFT)
 const KOOPA_WALK1 = [
-  '.........KKKK...',
-  '........KYYYYK..',
-  '.......KYWKYYYK.',
-  '.......KYWKYYYK.',
-  '.......KYYYYYYK.',
-  '...KKKKKKYYYKK..',
-  '..KGGggGGKYYK...',
-  '.KGGGggGGGKYYK..',
-  '.KGGKGGKGGKYK...',
-  'KGGGGGGGGGGKK...',
-  'KGGKGGGGKGGK....',
-  'KGGGGGGGGGGK....',
-  '.KKKKKKKKKK.....',
-  '..KYYK..KYYK....',
-  '.KYYYKK.KYYYK...',
-  '.KKKKK...KKKK...',
+  '...KKKK..KKKK...',
+  '...KWWK..KWWK...',
+  '..KGGWKGGGWKGK..',
+  '..KGGggggggggK..',
+  '.KGGGGggggggggK.',
+  '.KGGGGGGGGGGGGK.',
+  '.KGGGGGGGGKKKKK.',
+  '.KGGGGGLLLLLLK..',
+  '.KffGGGLLLLLLK..',
+  '..KffGGLLLLLK...',
+  '..KfffGGGGGGK...',
+  '.KGGKKKKKKGGGK..',
+  'KGGK......KGGGK.',
+  'KffK.......KffK.',
+  'KKKK.......KKKK.',
+  '................',
 ]
 
 const KOOPA_WALK2 = [
-  '.........KKKK...',
-  '........KYYYYK..',
-  '.......KYWKYYYK.',
-  '.......KYWKYYYK.',
-  '.......KYYYYYYK.',
-  '...KKKKKKYYYKK..',
-  '..KGGggGGKYYK...',
-  '.KGGGggGGGKYYK..',
-  '.KGGKGGKGGKYK...',
-  'KGGGGGGGGGGKK...',
-  'KGGKGGGGKGGK....',
-  'KGGGGGGGGGGK....',
-  '.KKKKKKKKKK.....',
-  '...KYYKKYYK.....',
-  '...KYYKKYYK.....',
-  '...KKKKKKKK.....',
+  '................',
+  '...KKKK..KKKK...',
+  '...KWWK..KWWK...',
+  '..KGGWKGGGWKGK..',
+  '..KGGggggggggK..',
+  '.KGGGGggggggggK.',
+  '.KGGGGGGGGGGGGK.',
+  '.KGGGGGGGGKKKKK.',
+  '.KGGGGGLLLLLLK..',
+  '.KffGGGLLLLLLK..',
+  '..KffGGLLLLLK...',
+  '..KfffGGGGGGK...',
+  '...KGGKKKKGGK...',
+  '...KffK..KffK...',
+  '..KGGGKKKKGGGK..',
+  '..KKKKKKKKKKKK..',
 ]
 
+// Stomped Green Frog curled into a kickable green frog ball!
 const KOOPA_SHELL = [
   '................',
   '................',
@@ -790,14 +801,53 @@ const KOOPA_SHELL = [
   '................',
   '....KKKKKKKK....',
   '..KKGGggggGGKK..',
-  '.KGGGggGGGGGGGK.',
-  '.KGGKGGGGGGKGGK.',
+  '.KGGGgGGGGGGfGK.',
+  '.KGGKWKGGKWKGGK.',
   'KGGGGGGGGGGGGGGK',
-  'KGGKGGGGGGGGKGGK',
-  'KGGGGGGGGGGGGGGK',
-  'KYYYYYYYYYYYYYYK',
-  '.KyyyyyyyyyyyyK.',
+  'KGGffGGGGGGffGGK',
+  'KffGGLLLLLLGGffK',
+  '.KfffLLLLLLfffK.',
   '..KKKKKKKKKKKK..',
+  '................',
+  '................',
+  '................',
+]
+
+// 飛行青鳥 (Flying Bluebird — Facing RIGHT, 2-frame flapping wings!)
+const BLUEBIRD_FLAP_UP = [
+  '.....KKKK.......',
+  '....KaaAAK......',
+  '...KaaaAAAK.....',
+  '....KaaAAAKKK...',
+  '.....KAAAAaaAK..',
+  '.KK..KAAAAKWKKK.',
+  'KzzKKKAAAAKWKBBK',
+  'KzzAAAAAAAWWBBBK',
+  '.KzzAAAAAAWWKKK.',
+  '..KKzAAAAWWK....',
+  '....KKAAWWK.....',
+  '......KKKK......',
+  '................',
+  '................',
+  '................',
+  '................',
+]
+
+const BLUEBIRD_FLAP_DOWN = [
+  '................',
+  '................',
+  '................',
+  '.........KKKK...',
+  '........KAAaaK..',
+  '.KK...KKAAKWKKK.',
+  'KzzKKKAAAAKWKBBK',
+  'KzzAAAAAAAWWBBBK',
+  '.KzzKKAAAAWWKKK.',
+  '..KKaaAAAAWK....',
+  '...KaaaAAKK.....',
+  '....KaaAAK......',
+  '.....KKKK.......',
+  '................',
   '................',
   '................',
 ]
@@ -925,6 +975,10 @@ export interface SpriteBank {
     koopa2R: HTMLCanvasElement
     koopa2L: HTMLCanvasElement
     koopaShell: HTMLCanvasElement
+    bluebird1R: HTMLCanvasElement
+    bluebird1L: HTMLCanvasElement
+    bluebird2R: HTMLCanvasElement
+    bluebird2L: HTMLCanvasElement
   }
   items: {
     mushroom: HTMLCanvasElement
@@ -953,6 +1007,8 @@ export function getSpriteBank(): SpriteBank {
 
   const koopa1R = renderMatrix(KOOPA_WALK1, ENEMY_PALETTE)
   const koopa2R = renderMatrix(KOOPA_WALK2, ENEMY_PALETTE)
+  const bluebird1R = renderMatrix(BLUEBIRD_FLAP_UP, ENEMY_PALETTE)
+  const bluebird2R = renderMatrix(BLUEBIRD_FLAP_DOWN, ENEMY_PALETTE)
 
   cachedBank = {
     wananSmall: {
@@ -1007,6 +1063,10 @@ export function getSpriteBank(): SpriteBank {
       koopa2R,
       koopa2L: flipCanvasX(koopa2R),
       koopaShell: renderMatrix(KOOPA_SHELL, ENEMY_PALETTE),
+      bluebird1R,
+      bluebird1L: flipCanvasX(bluebird1R),
+      bluebird2R,
+      bluebird2L: flipCanvasX(bluebird2R),
     },
     items: {
       mushroom: renderMatrix(POWERUP_MUSHROOM, ENEMY_PALETTE),
