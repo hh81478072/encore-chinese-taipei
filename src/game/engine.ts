@@ -862,7 +862,7 @@ export class SuperWananEngine {
             enemy.vy = 90
             this.score += 200
             chiptune.playStomp()
-            this.spawnFloatingScore(enemy.x, enemy.y - 6, '200', '#1E8AE8')
+            this.spawnFloatingScore(enemy.x, enemy.y - 6, '200', '#0FA39A')
           } else if (enemy.shellMode === 'walking') {
             enemy.shellMode = 'shell-idle'
             enemy.vx = 0
@@ -1287,10 +1287,13 @@ export class SuperWananEngine {
   }
 
   /**
-   * Animated 8-bit orange-and-white striped pit water (參考沈伯洋飄帶橘白配色).
+   * Animated 8-bit orange-and-white striped pit water (參考沈伯洋飄帶橘白配色),
+   * backed by a recessed concrete canal embankment wall flush with groundY so
+   * there is zero sky gap between the city backdrop and the water surface.
    */
   private drawPitWater(ctx: CanvasRenderingContext2D, camX: number): void {
-    const waterTop = rowToY(GROUND_ROW) + 5
+    const groundY = rowToY(GROUND_ROW)
+    const waterTop = groundY + 5
     const waterBottom = VIEW_HEIGHT
     const scroll = this.animClock * 16
 
@@ -1299,6 +1302,24 @@ export class SuperWananEngine {
       const pitW = (endCol - startCol + 1) * TILE_SIZE
       if (pitX + pitW < camX - 8 || pitX > camX + this.viewWidth + 8) continue
 
+      // 1. Recessed 8-bit stone/concrete canal embankment backing (fills groundY..waterTop+3 seamlessly)
+      const wallH = waterTop - groundY + 3
+      ctx.fillStyle = '#5B6678'
+      ctx.fillRect(pitX, groundY, pitW, wallH)
+      // Crisp top coping border & concrete curb highlight flush with street/backdrop bottom
+      ctx.fillStyle = '#1C1410'
+      ctx.fillRect(pitX, groundY, pitW, 1)
+      ctx.fillStyle = '#97A4B8'
+      ctx.fillRect(pitX, groundY + 1, pitW, 1)
+      // Subtle lower shaded stone course & mortar seams every 8px
+      ctx.fillStyle = '#424B5A'
+      ctx.fillRect(pitX, groundY + 4, pitW, wallH - 4)
+      for (let bx = 0; bx < pitW; bx += 8) {
+        ctx.fillStyle = '#2E3542'
+        ctx.fillRect(pitX + bx, groundY + 1, 1, wallH - 1)
+      }
+
+      // 2. Flowing alternating orange (#F26522 / #FF8A3D) and white (#FFFFFF) ribbon water
       for (let dx = 0; dx < pitW; dx += 2) {
         const wx = pitX + dx
         const wave = Math.round(Math.sin(this.animClock * 5.2 + dx * 0.34) * 1.35)
@@ -1308,7 +1329,6 @@ export class SuperWananEngine {
         ctx.fillStyle = '#8C2D08'
         ctx.fillRect(wx, crestY - 1, 2, 1)
 
-        // Flowing alternating orange (#F26522 / #FF8A3D) and white (#FFFFFF) ribbon water
         for (let py = crestY; py < waterBottom; py += 2) {
           const depth = py - crestY
           const stripeIdx = Math.floor((dx * 0.65 + depth * 1.15 - scroll) / 5.5)

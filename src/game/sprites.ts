@@ -111,18 +111,22 @@ const ENEMY_PALETTE: Palette = {
   D: '#2BA8F5', // water-drop main cyan-blue
   d: '#8BE0FF', // water-drop glossy highlight
   b: '#146AB8', // water-drop deep shade
-  S: '#F8D4A8', // mushroom stem
-  W: '#FFFFFF', // eyes / white belly
+  S: '#F8D4A8', // warm accent
+  W: '#FFFFFF', // eyes / white belly / milk carton white
+  c: '#CBDDF2', // milk carton cool side shadow
+  N: '#1E6FE8', // milk carton vivid cobalt blue
+  n: '#6EB8FF', // milk carton light blue highlight
+  P: '#FF8AA0', // milk carton cute rosy cheek
   G: '#32B848', // frog vivid green
   g: '#86F266', // frog bright highlight
   f: '#1A782C', // frog dark shadow
   L: '#F5EEB4', // frog pale cream belly
-  A: '#1E8AE8', // bluebird vivid azure
-  a: '#78CCFF', // bluebird bright sky highlight
-  z: '#0E4E96', // bluebird wing shadow
+  A: '#0FA39A', // bluebird vivid teal / blue-green
+  a: '#62EAD8', // bluebird bright aqua-mint highlight
+  z: '#086366', // bluebird deep teal wing shadow
   B: '#F8BC28', // bluebird golden beak
-  R: '#E63232', // mushroom red cap
-  r: '#FF7070', // mushroom shine
+  R: '#E63232', // red accent
+  r: '#FF7070', // bright red shine
   M: '#F8D878', // coin gold
   m: '#FFF4A8', // coin shine
   o: '#C87810', // coin shadow
@@ -852,23 +856,24 @@ const BLUEBIRD_FLAP_DOWN = [
   '................',
 ]
 
+// 長眼睛牛奶方盒 (Power-Up Square Milk Carton with Eyes — 16x16)
 const POWERUP_MUSHROOM = [
   '....KKKKKKKK....',
-  '..KKRRWWWWWRKK..',
-  '.KRRrRWWWWWRRRK.',
-  '.KRrrRWWWWWRRRK.',
-  'KRRRRRWWWWWRRRRK',
-  'KWWWRRRRRRRRWWWK',
-  'KWWWRRRRRRRRWWWK',
-  'KRRRRRRRRRRRRRRK',
-  'KKKKKKKKKKKKKKKK',
-  '..KSSSSSSSSSSK..',
-  '..KSSSKSSKSSSK..',
-  '..KSSSKSSKSSSK..',
-  '..KSSSSSSSSSSK..',
-  '...KSSSSSSSSK...',
-  '....KKKKKKKK....',
-  '................',
+  '...KnnnnNNNNK...',
+  '..KKKKKKKKKKKK..',
+  '..KnnNNNNNNccK..',
+  '.KKKKKKKKKKKKKK.',
+  '.KWWWWWWWWWWccK.',
+  '.KWWKKWWKKWWccK.',
+  '.KWWnKWWnKWWccK.',
+  '.KWWKKWWKKWWccK.',
+  '.KWPWWKKWWPWccK.',
+  '.KWWWWWWWWWWccK.',
+  '.KnnNNNNNNNNccK.',
+  '.KNNNWWWWNNNccK.',
+  '.KNNNNNNNNNNccK.',
+  '.KWWWWWWWWWWccK.',
+  '.KKKKKKKKKKKKKK.',
 ]
 
 const COIN_FRAMES = [
