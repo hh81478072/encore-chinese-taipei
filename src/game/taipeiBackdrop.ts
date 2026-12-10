@@ -793,100 +793,137 @@ function buildSunYatSenHall(): HTMLCanvasElement {
 }
 
 // ============================================================================
-// 4. 中正紀念堂 (CHIANG KAI-SHEK MEMORIAL HALL) — Blue Octagonal Roof (136 x 110)
+// 4. 中正紀念堂 (CHIANG KAI-SHEK MEMORIAL HALL) — 8-Bit NES Geometric (166 x 106)
 // ============================================================================
 
 function buildCKSMemorialHall(): HTMLCanvasElement {
-  const w = 136
-  const h = 110
+  const w = 166
+  const h = 106
   const [c, ctx] = createCanvas(w, h)
-  const cx = 68
-  const outline = '#16243D'
-  const blueDark = '#0A3370'
-  const blueMid = '#1354B3'
-  const blueBright = '#3C88EB'
-  const blueRib = '#8CC2FF'
-  const marble = '#F7F9FC'
-  const marbleMid = '#DCE3EE'
-  const marbleShade = '#B4C0D2'
+  const cx = 83
 
-  // Golden apex finial
-  px(ctx, cx - 2, 2, 4, 7, outline)
-  px(ctx, cx - 1, 3, 2, 5, '#F7C948')
+  const outline = '#242830'
+  const blueDark = '#15346B'
+  const blueMid = '#22509C'
+  const blueBright = '#3E79D1'
+  const blueRib = '#7EB2F0'
+  const eaveGray = '#9EA4AE'
+  const eaveLight = '#CDD2DA'
+  const marbleHi = '#F7F5EE'
+  const marbleMid = '#E3DFD4'
+  const marbleShade = '#BEB8AA'
+  const goldHi = '#F8CA4A'
+  const goldMid = '#D99422'
+  const doorRed = '#8A2E2A'
+  const doorRedHi = '#AD423C'
+  const doorDark = '#282A30'
 
-  // Upper octagonal royal-blue pyramidal roof
+  // 1. Golden lotus finial (金頂寶珠)
+  px(ctx, cx - 1, 2, 2, 3, goldMid)
+  px(ctx, cx - 4, 4, 8, 8, outline)
+  px(ctx, cx - 3, 5, 6, 6, goldMid)
+  px(ctx, cx - 2, 5, 3, 4, goldHi)
+  px(ctx, cx - 5, 10, 10, 3, outline)
+  px(ctx, cx - 4, 11, 8, 2, goldHi)
+
+  // 2. Upper concave royal-blue octagonal roof with upturned eaves + gray bracket soffit
   fillPixelPolygon(
     ctx,
     [
-      [cx, 8],
-      [cx + 36, 30],
-      [cx - 36, 30],
+      [cx - 5, 13],
+      [cx + 5, 13],
+      [cx + 16, 22],
+      [cx + 30, 27],
+      [cx + 34, 30],
+      [cx + 28, 34],
+      [cx - 28, 34],
+      [cx - 34, 30],
+      [cx - 30, 27],
+      [cx - 16, 22],
     ],
     outline,
   )
   fillPixelPolygon(
     ctx,
     [
-      [cx, 10],
-      [cx + 33, 29],
-      [cx - 33, 29],
+      [cx - 4, 14],
+      [cx + 4, 14],
+      [cx + 15, 23],
+      [cx + 29, 28],
+      [cx + 31, 30],
+      [cx - 31, 30],
+      [cx - 29, 28],
+      [cx - 15, 23],
     ],
     blueMid,
   )
+  // Left sunlit roof slope & right shaded slope
   fillPixelPolygon(
     ctx,
     [
-      [cx, 10],
-      [cx - 8, 29],
-      [cx - 33, 29],
+      [cx - 4, 14],
+      [cx, 14],
+      [cx - 5, 30],
+      [cx - 31, 30],
+      [cx - 29, 28],
+      [cx - 15, 23],
     ],
     blueBright,
   )
   fillPixelPolygon(
     ctx,
     [
-      [cx, 10],
-      [cx + 33, 29],
-      [cx + 10, 29],
+      [cx + 4, 14],
+      [cx + 15, 23],
+      [cx + 29, 28],
+      [cx + 31, 30],
+      [cx + 10, 30],
     ],
     blueDark,
   )
-  drawPixelLine(ctx, cx, 10, cx - 14, 29, blueRib, 1)
-  drawPixelLine(ctx, cx, 10, cx + 14, 29, blueRib, 1)
+  // Crisp white-blue octagonal roof ribs
+  drawPixelLine(ctx, cx - 3, 14, cx - 15, 29, blueRib, 1)
+  drawPixelLine(ctx, cx + 3, 14, cx + 15, 29, blueRib, 1)
+  drawPixelLine(ctx, cx, 14, cx, 29, blueDark, 1)
 
-  // Clerestory white band between upper & lower roof tiers
-  px(ctx, cx - 28, 30, 56, 7, outline)
-  px(ctx, cx - 27, 31, 54, 5, marble)
-  px(ctx, cx - 27, 34, 54, 2, marbleMid)
+  // Upper shaded gray-white bracket soffit band (斗拱層)
+  px(ctx, cx - 26, 30, 52, 7, outline)
+  px(ctx, cx - 25, 31, 50, 5, eaveGray)
+  px(ctx, cx - 25, 31, 50, 2, eaveLight)
+  for (let bx = cx - 22; bx <= cx + 20; bx += 5) {
+    px(ctx, bx, 33, 2, 2, outline)
+  }
 
-  // Lower sweeping cobalt-blue eaves tier
+  // 3. Lower wider concave royal-blue octagonal roof tier + bracket soffit
   fillPixelPolygon(
     ctx,
     [
-      [cx - 30, 36],
-      [cx + 30, 36],
-      [cx + 50, 52],
-      [cx - 50, 52],
+      [cx - 26, 36],
+      [cx + 26, 36],
+      [cx + 39, 41],
+      [cx + 35, 48],
+      [cx - 35, 48],
+      [cx - 39, 41],
     ],
     outline,
   )
   fillPixelPolygon(
     ctx,
     [
-      [cx - 29, 37],
-      [cx + 29, 37],
-      [cx + 47, 51],
-      [cx - 47, 51],
+      [cx - 25, 37],
+      [cx + 25, 37],
+      [cx + 37, 42],
+      [cx - 37, 42],
     ],
     blueMid,
   )
   fillPixelPolygon(
     ctx,
     [
-      [cx - 29, 37],
-      [cx - 10, 37],
-      [cx - 18, 51],
-      [cx - 47, 51],
+      [cx - 25, 37],
+      [cx - 6, 37],
+      [cx - 10, 42],
+      [cx - 37, 42],
     ],
     blueBright,
   )
@@ -894,204 +931,333 @@ function buildCKSMemorialHall(): HTMLCanvasElement {
     ctx,
     [
       [cx + 12, 37],
-      [cx + 29, 37],
-      [cx + 47, 51],
-      [cx + 20, 51],
+      [cx + 25, 37],
+      [cx + 37, 42],
+      [cx + 18, 42],
     ],
     blueDark,
   )
-  drawPixelLine(ctx, cx - 24, 37, cx - 42, 51, blueRib, 1)
-  drawPixelLine(ctx, cx + 24, 37, cx + 42, 51, blueRib, 1)
+  // Lower bracket soffit under wide blue eaves
+  px(ctx, cx - 33, 42, 66, 6, outline)
+  px(ctx, cx - 32, 43, 64, 4, eaveGray)
+  px(ctx, cx - 32, 43, 64, 2, eaveLight)
+  for (let bx = cx - 28; bx <= cx + 26; bx += 5) {
+    px(ctx, bx, 45, 2, 2, outline)
+  }
 
-  // Gleaming white marble main octagonal hall walls
-  px(ctx, cx - 36, 52, 72, 34, outline)
-  px(ctx, cx - 35, 53, 70, 33, marble)
-  px(ctx, cx - 35, 53, 10, 33, marbleMid)
-  px(ctx, cx + 25, 53, 10, 33, marbleMid)
+  // 4. Tapered gleaming white marble main hall (微斜外擴白大理石牆)
+  fillPixelPolygon(
+    ctx,
+    [
+      [cx - 31, 48],
+      [cx + 31, 48],
+      [cx + 37, 81],
+      [cx - 37, 81],
+    ],
+    outline,
+  )
+  fillPixelPolygon(
+    ctx,
+    [
+      [cx - 30, 49],
+      [cx + 30, 49],
+      [cx + 36, 80],
+      [cx - 36, 80],
+    ],
+    marbleHi,
+  )
+  // Subtle eave drop shadow & side pier bevels
+  px(ctx, cx - 30, 49, 60, 3, marbleMid)
+  px(ctx, cx - 32, 54, 16, 2, marbleShade)
+  px(ctx, cx + 16, 54, 16, 2, marbleShade)
+  px(ctx, cx - 16, 54, 1, 26, marbleMid)
+  px(ctx, cx + 15, 54, 1, 26, marbleMid)
 
-  // Iconic dark ceremonial bronze doorway
-  px(ctx, cx - 10, 62, 20, 24, outline)
-  px(ctx, cx - 9, 63, 18, 23, '#233044')
-  px(ctx, cx - 1, 63, 2, 23, '#4A5D7A')
+  // Signature vertical gold-framed navy plaque (中正紀念堂直匾)
+  px(ctx, cx - 5, 45, 10, 12, outline)
+  px(ctx, cx - 4, 46, 8, 10, goldHi)
+  px(ctx, cx - 2, 48, 4, 6, blueDark)
+  px(ctx, cx - 1, 49, 2, 1, goldHi)
+  px(ctx, cx - 1, 52, 2, 1, goldHi)
 
-  // Grand three-tiered white marble podium & 89-step stairway
-  px(ctx, 14, 85, w - 28, 12, outline)
-  px(ctx, 15, 86, w - 30, 11, marble)
-  px(ctx, 15, 93, w - 30, 4, marbleMid)
+  // Grand arched ceremonial portal with burgundy paneled wooden doors
+  px(ctx, cx - 12, 63, 24, 18, outline)
+  px(ctx, cx - 10, 60, 20, 4, outline)
+  px(ctx, cx - 7, 58, 14, 3, outline)
+  px(ctx, cx - 11, 64, 22, 17, marbleMid)
+  px(ctx, cx - 9, 61, 18, 4, marbleMid)
+  px(ctx, cx - 6, 59, 12, 3, marbleMid)
 
-  px(ctx, 4, 96, w - 8, 14, outline)
-  px(ctx, 5, 97, w - 10, 13, marbleMid)
-  px(ctx, 5, 97, w - 10, 2, marble)
+  // Burgundy wooden arch surround & dark inner hall doorway
+  px(ctx, cx - 9, 65, 18, 16, outline)
+  px(ctx, cx - 7, 62, 14, 4, outline)
+  px(ctx, cx - 8, 66, 16, 15, doorRed)
+  px(ctx, cx - 6, 63, 12, 4, doorRedHi)
+  px(ctx, cx - 4, 69, 8, 12, doorDark)
 
-  // Grand central white staircase with red/gold royal carpet stripe
-  for (let s = 0; s < 11; s += 1) {
-    const sy = 86 + s * 2
-    const half = 16 + Math.floor(s * 1.2)
-    px(ctx, cx - half, sy, half * 2, 1, marble)
-    px(ctx, cx - half, sy + 1, half * 2, 1, marbleShade)
+  // 5. Three-tiered wide white marble podium with balustrades + twin stairs & central 丹陛 ramp
+  const drawTier = (halfW: number, y: number, th: number) => {
+    px(ctx, cx - halfW, y, halfW * 2, th, outline)
+    px(ctx, cx - halfW + 1, y + 1, halfW * 2 - 2, th - 2, marbleHi)
+    px(ctx, cx - halfW + 1, y + th - 3, halfW * 2 - 2, 2, marbleMid)
+    // Repeating 8-bit marble balustrade pickets along top edge
+    for (let bx = cx - halfW + 2; bx <= cx + halfW - 4; bx += 4) {
+      px(ctx, bx, y - 3, 2, 3, outline)
+      px(ctx, bx, y - 2, 1, 2, marbleHi)
+    }
+  }
+
+  drawTier(54, 80, 9)
+  drawTier(68, 86, 9)
+  drawTier(81, 93, 12)
+
+  // Twin flanking gray staircases + broad central white marble ramp (丹陛)
+  px(ctx, cx - 38, 81, 76, 25, outline)
+  // Left & right gray stairs
+  for (let s = 0; s < 8; s += 1) {
+    const sy = 82 + s * 3
+    px(ctx, cx - 36, sy, 23, 2, marbleMid)
+    px(ctx, cx - 36, sy + 2, 23, 1, marbleShade)
+    px(ctx, cx + 13, sy, 23, 2, marbleMid)
+    px(ctx, cx + 13, sy + 2, 23, 1, marbleShade)
+  }
+  // Central white marble imperial ramp (丹陛) with subtle relief lines
+  px(ctx, cx - 13, 81, 26, 24, outline)
+  px(ctx, cx - 12, 82, 24, 22, marbleHi)
+  px(ctx, cx - 10, 82, 2, 22, marbleMid)
+  px(ctx, cx + 8, 82, 2, 22, marbleMid)
+  px(ctx, cx - 5, 88, 10, 4, marbleMid)
+  px(ctx, cx - 6, 96, 12, 4, marbleMid)
+
+  // Diagonal white balustrade rails flanking the twin staircases
+  for (let s = 0; s < 8; s += 1) {
+    px(ctx, cx - 31 - s, 80 + s * 3, 3, 3, marbleHi)
+    px(ctx, cx + 28 + s, 80 + s * 3, 3, 3, marbleHi)
   }
 
   return c
 }
 
 // ============================================================================
-// 5. 總統府 (PRESIDENTIAL OFFICE BUILDING) — Red Brick + White Bands (158 x 122)
+// 5. 總統府 (PRESIDENTIAL OFFICE BUILDING) — 8-Bit NES Geometric (178 x 114)
 // ============================================================================
 
 function buildPresidentialOffice(): HTMLCanvasElement {
-  const w = 158
-  const h = 122
+  const w = 178
+  const h = 114
   const [c, ctx] = createCanvas(w, h)
-  const cx = 79
-  const outline = '#2A1816'
-  const brick = '#C44333'
-  const brickHi = '#DE5C48'
-  const brickDark = '#8E2B20'
-  const band = '#F5EFE4'
-  const roof = '#3D4856'
-  const roofHi = '#607085'
-  const win = '#232B38'
+  const cx = 89
 
-  // Central iconic 60m spire flagpole + pyramidal slate tower roof
-  px(ctx, cx - 1, 2, 2, 14, outline)
-  px(ctx, cx + 1, 3, 8, 5, '#D92B3A')
-  px(ctx, cx + 1, 3, 4, 2, '#0052B4')
+  const outline = '#2B2524'
+  const brick = '#BC4434'
+  const brickHi = '#D65A47'
+  const brickDark = '#8C2D22'
+  const stoneHi = '#F2EFE6'
+  const stoneMid = '#D6D1C5'
+  const stoneShade = '#A8A296'
+  const copperHi = '#94C9B0'
+  const copperMid = '#6FA48C'
+  const copperDark = '#497360'
+  const win = '#2B343E'
+  const winMid = '#4A5966'
 
+  // 1. Tall Iconic Central Tower (spire + white dome cap + ornate banded crown + red shaft)
+  // Slender dark needle spire
+  px(ctx, cx - 1, 2, 2, 10, outline)
+  // Stepped pale-stone tower dome cap
   fillPixelPolygon(
     ctx,
     [
-      [cx, 13],
-      [cx + 11, 28],
-      [cx - 11, 28],
+      [cx - 3, 11],
+      [cx + 3, 11],
+      [cx + 9, 18],
+      [cx - 9, 18],
     ],
     outline,
   )
   fillPixelPolygon(
     ctx,
     [
-      [cx, 15],
-      [cx + 9, 27],
-      [cx - 9, 27],
+      [cx - 2, 12],
+      [cx + 2, 12],
+      [cx + 7, 17],
+      [cx - 7, 17],
     ],
-    roof,
+    stoneHi,
   )
-  fillPixelPolygon(
-    ctx,
-    [
-      [cx, 15],
-      [cx - 1, 27],
-      [cx - 9, 27],
-    ],
-    roofHi,
-  )
+  px(ctx, cx - 3, 14, 6, 3, stoneShade)
 
-  // Slender tall central red-brick tower with white stone bands
-  px(ctx, cx - 11, 28, 22, 46, outline)
-  px(ctx, cx - 10, 29, 20, 45, brick)
-  px(ctx, cx - 10, 29, 5, 45, brickHi)
-  px(ctx, cx + 6, 29, 4, 45, brickDark)
+  // Ornate upper observation crown (wider white-and-red Renaissance gallery)
+  px(ctx, cx - 10, 18, 20, 18, outline)
+  px(ctx, cx - 9, 19, 18, 16, stoneHi)
+  px(ctx, cx - 8, 21, 16, 12, brick)
+  // Vertical white pilasters & central arched observation window
+  px(ctx, cx - 6, 20, 2, 14, stoneHi)
+  px(ctx, cx + 4, 20, 2, 14, stoneHi)
+  px(ctx, cx - 3, 22, 6, 8, win)
+  px(ctx, cx - 2, 21, 4, 2, win)
+  // Crisp white horizontal crown cornice bands
+  px(ctx, cx - 9, 25, 18, 2, stoneHi)
+  px(ctx, cx - 9, 32, 18, 3, stoneMid)
+  px(ctx, cx - 9, 32, 18, 1, stoneHi)
 
-  // White horizontal stone bands on the central tower
-  for (const by of [30, 38, 46, 54, 62]) {
-    px(ctx, cx - 10, by, 20, 2, band)
-  }
-  // Tower arched observation windows & clock emblem
-  px(ctx, cx - 6, 33, 3, 4, win)
-  px(ctx, cx - 1, 33, 3, 4, win)
-  px(ctx, cx + 4, 33, 3, 4, win)
-  px(ctx, cx - 3, 41, 6, 4, band)
-  px(ctx, cx - 2, 42, 4, 2, '#1C4E96')
-  px(ctx, cx - 5, 49, 3, 4, win)
-  px(ctx, cx + 2, 49, 3, 4, win)
-  px(ctx, cx - 5, 57, 3, 4, win)
-  px(ctx, cx + 2, 57, 3, 4, win)
+  // Tall slender red-brick central tower shaft
+  px(ctx, cx - 8, 35, 16, 28, outline)
+  px(ctx, cx - 7, 36, 14, 27, brick)
+  px(ctx, cx - 7, 36, 3, 27, brickHi)
+  px(ctx, cx + 4, 36, 3, 27, brickDark)
+  // Tower white cornice & vertical center windows
+  px(ctx, cx - 7, 36, 14, 2, stoneHi)
+  px(ctx, cx - 2, 41, 4, 5, win)
+  px(ctx, cx - 2, 46, 4, 1, stoneHi)
+  px(ctx, cx - 2, 50, 4, 5, win)
+  px(ctx, cx - 2, 55, 4, 1, stoneHi)
 
-  // Symmetrical left & right main palace wings (red brick + white stripes!)
-  px(ctx, 6, 68, w - 12, 54, outline)
-  px(ctx, 7, 69, w - 14, 53, brick)
-  px(ctx, 7, 69, w - 14, 4, roof)
-  px(ctx, 7, 73, w - 14, 2, band)
-
-  // Classic horizontal white stone bands across the wings
-  for (const by of [83, 95, 107, 118]) {
-    px(ctx, 7, by, w - 14, 2, band)
+  // 2. Iconic Verdigris Mint-Green Copper Wing Roofs + Dormers (銅綠屋頂!)
+  px(ctx, 18, 60, w - 36, 7, outline)
+  px(ctx, 19, 61, w - 38, 5, copperMid)
+  px(ctx, 19, 61, w - 38, 2, copperHi)
+  px(ctx, 19, 65, w - 38, 1, copperDark)
+  // Cute copper-green roof dormers
+  for (const dx of [36, 56, w - 40, w - 60]) {
+    px(ctx, dx, 57, 4, 4, outline)
+    px(ctx, dx + 1, 58, 2, 3, stoneHi)
   }
 
-  // Left & right corner pavilions with Renaissance triangular gables
-  for (const gx of [18, w - 18]) {
+  // 3. Long Red-Brick & White-Banded Symmetrical Palace Wings (辰野風格紅白橫帶)
+  px(ctx, 4, 66, w - 8, 46, outline)
+  px(ctx, 5, 67, w - 10, 44, brick)
+  // Crisp horizontal white stone bands across the entire facade
+  for (const by of [67, 73, 83, 94, 105]) {
+    px(ctx, 5, by, w - 10, by === 105 ? 6 : 2, stoneHi)
+  }
+  px(ctx, 5, 108, w - 10, 3, stoneMid)
+
+  // Row of classic white semicircular arched arcade bays across both main wings!
+  const drawWingBays = (startX: number, count: number) => {
+    for (let i = 0; i < count; i += 1) {
+      const bx = startX + i * 10
+      // Upper white arch & dark semicircular window
+      px(ctx, bx, 75, 8, 9, stoneHi)
+      px(ctx, bx + 1, 77, 6, 7, win)
+      px(ctx, bx + 2, 76, 4, 2, win)
+      // Lower recessed tall dark window + white balcony sill
+      px(ctx, bx + 1, 86, 6, 17, win)
+      px(ctx, bx + 2, 86, 4, 7, winMid)
+      px(ctx, bx + 1, 94, 6, 2, stoneHi)
+    }
+  }
+  drawWingBays(26, 4)
+  drawWingBays(w - 64, 4)
+
+  // 4. Symmetrical Left & Right Corner Pavilions with Verdigris Copper Dome Caps
+  const drawCornerPavilion = (leftX: number) => {
+    const pcx = leftX + 10
+    // Copper-green pyramidal dome cap
     fillPixelPolygon(
       ctx,
       [
-        [gx, 56],
-        [gx + 14, 69],
-        [gx - 14, 69],
+        [pcx, 51],
+        [pcx + 10, 58],
+        [pcx - 10, 58],
       ],
       outline,
     )
     fillPixelPolygon(
       ctx,
       [
-        [gx, 58],
-        [gx + 12, 68],
-        [gx - 12, 68],
+        [pcx, 53],
+        [pcx + 8, 58],
+        [pcx - 8, 58],
       ],
-      roof,
+      copperMid,
     )
-    px(ctx, gx - 11, 68, 22, 54, brickHi)
-    for (const by of [73, 83, 95, 107, 118]) {
-      px(ctx, gx - 11, by, 22, 2, band)
+    fillPixelPolygon(
+      ctx,
+      [
+        [pcx, 53],
+        [pcx - 1, 58],
+        [pcx - 8, 58],
+      ],
+      copperHi,
+    )
+    // Pavilion body with white corner quoins & triangular white pediment
+    px(ctx, leftX, 58, 20, 54, outline)
+    px(ctx, leftX + 1, 59, 18, 52, brickHi)
+    for (const by of [60, 66, 74, 84, 94, 105]) {
+      px(ctx, leftX + 1, by, 18, by === 105 ? 6 : 2, stoneHi)
     }
+    // White triangular Renaissance pediment
+    fillPixelPolygon(
+      ctx,
+      [
+        [pcx, 66],
+        [pcx + 8, 73],
+        [pcx - 8, 73],
+      ],
+      outline,
+    )
+    fillPixelPolygon(
+      ctx,
+      [
+        [pcx, 68],
+        [pcx + 6, 73],
+        [pcx - 6, 73],
+      ],
+      stoneHi,
+    )
+    // Stacked pavilion windows + small white ground entrance portico
+    px(ctx, pcx - 3, 76, 6, 6, win)
+    px(ctx, pcx - 3, 86, 6, 6, win)
+    px(ctx, pcx - 6, 98, 12, 13, outline)
+    px(ctx, pcx - 5, 99, 10, 12, stoneHi)
+    px(ctx, pcx - 3, 103, 6, 8, win)
   }
+  drawCornerPavilion(4)
+  drawCornerPavilion(w - 24)
 
-  // Central pediment gable & grand entrance portico
-  fillPixelPolygon(
-    ctx,
-    [
-      [cx, 58],
-      [cx + 22, 72],
-      [cx - 22, 72],
-    ],
-    outline,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
-      [cx, 60],
-      [cx + 19, 71],
-      [cx - 19, 71],
-    ],
-    band,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
-      [cx, 63],
-      [cx + 14, 70],
-      [cx - 14, 70],
-    ],
-    brick,
-  )
-
-  px(ctx, cx - 18, 72, 36, 50, outline)
-  px(ctx, cx - 17, 73, 34, 49, brickHi)
-  for (const by of [83, 95, 107]) {
-    px(ctx, cx - 17, by, 34, 2, band)
-  }
-  // Entrance arched doorway
-  px(ctx, cx - 8, 100, 16, 22, outline)
-  px(ctx, cx - 7, 101, 14, 21, win)
-  px(ctx, cx - 7, 101, 14, 3, band)
-
-  // Arched Renaissance windows across both wings
-  for (let row = 0; row < 3; row += 1) {
-    const wy = 76 + row * 12
-    for (let i = 0; i < 6; i += 1) {
-      px(ctx, 13 + i * 7, wy, 4, 6, win)
-      px(ctx, 13 + i * 7, wy, 4, 1, band)
-      px(ctx, w - 17 - i * 7, wy, 4, 6, win)
-      px(ctx, w - 17 - i * 7, wy, 4, 1, band)
+  // 5. Twin Inner Flanking Pavilions & Grand Central Bay + White Pillared Entrance Portico
+  for (const ix of [cx - 21, cx + 10]) {
+    px(ctx, ix, 57, 11, 54, outline)
+    px(ctx, ix + 1, 58, 9, 52, brickHi)
+    for (const by of [59, 65, 73, 83, 94, 105]) {
+      px(ctx, ix + 1, by, 9, by === 105 ? 5 : 2, stoneHi)
     }
+    px(ctx, ix + 3, 76, 5, 6, win)
+    px(ctx, ix + 3, 86, 5, 6, win)
   }
+
+  // Central main bay under the tower with signature semicircular pediment arch
+  px(ctx, cx - 10, 61, 20, 49, outline)
+  px(ctx, cx - 9, 62, 18, 47, brickHi)
+  for (const by of [62, 72, 83]) {
+    px(ctx, cx - 9, by, 18, 2, stoneHi)
+  }
+  // Semicircular central arch emblem above entrance
+  px(ctx, cx - 6, 65, 12, 7, stoneHi)
+  px(ctx, cx - 4, 67, 8, 5, win)
+  px(ctx, cx - 4, 75, 8, 7, win)
+
+  // Protruding classical white stone entrance portico (車寄大門) + grand steps
+  px(ctx, cx - 16, 90, 32, 20, outline)
+  px(ctx, cx - 15, 91, 30, 18, stoneMid)
+  px(ctx, cx - 15, 91, 30, 4, stoneHi)
+  // Four crisp portico columns & arched dark entrance
+  px(ctx, cx - 6, 96, 12, 13, outline)
+  px(ctx, cx - 5, 97, 10, 12, win)
+  px(ctx, cx - 4, 97, 8, 3, winMid)
+  for (const colX of [cx - 14, cx - 9, cx + 6, cx + 11]) {
+    px(ctx, colX, 95, 3, 14, stoneHi)
+    px(ctx, colX + 2, 95, 1, 14, stoneShade)
+  }
+
+  // Wide low gray entrance terrace steps at bottom center
+  px(ctx, cx - 46, 109, 92, 5, outline)
+  px(ctx, cx - 45, 110, 90, 3, stoneMid)
+  px(ctx, cx - 22, 107, 44, 7, outline)
+  px(ctx, cx - 21, 108, 42, 5, stoneMid)
+  px(ctx, cx - 20, 108, 40, 1, stoneHi)
+  px(ctx, cx - 21, 110, 42, 1, stoneHi)
 
   return c
 }
