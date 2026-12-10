@@ -1,4 +1,3 @@
-import { buildSunYatSenMemorialSprite } from './sunYatSenSprite'
 import { VIEW_HEIGHT, VIEW_WIDTH } from './types'
 
 /**
@@ -346,6 +345,266 @@ function buildTaipei101(): HTMLCanvasElement {
   px(ctx, 5, h - 21, 14, 21, glassMid)
   px(ctx, w - 20, h - 22, 16, 22, outline)
   px(ctx, w - 19, h - 21, 14, 21, glassDark)
+
+  return c
+}
+
+// ============================================================================
+// 3. 國父紀念館 (SUN YAT-SEN MEMORIAL HALL) — 8-Bit NES Geometric Style (164 x 72)
+// ============================================================================
+
+function buildSunYatSenHall(): HTMLCanvasElement {
+  const w = 164
+  const h = 72
+  const [c, ctx] = createCanvas(w, h)
+  const cx = 82
+
+  const outline = '#24201C'
+  const stoneHi = '#EDE9DD'
+  const stoneMid = '#D0CAC0'
+  const stoneDark = '#9A9387'
+  const roofHi = '#F8C444'
+  const roofMid = '#E08E24'
+  const roofDark = '#B05D14'
+  const redWall = '#C24D34'
+  const redDark = '#8E3320'
+  const plaqueBlue = '#1D4278'
+  const bayDark = '#30343E'
+  const glass = '#4F6270'
+  const crimson = '#C4384E'
+
+  // 1. Left & Right concave sweeping golden wing roofs (bold 8-bit flat polygons)
+  // Upper wing shoulders behind the eaves
+  px(ctx, 41, 10, 14, 7, outline)
+  px(ctx, 42, 11, 12, 5, stoneMid)
+  px(ctx, 42, 11, 12, 2, stoneHi)
+
+  px(ctx, w - 55, 10, 14, 7, outline)
+  px(ctx, w - 54, 11, 12, 5, stoneMid)
+  px(ctx, w - 54, 11, 12, 2, stoneHi)
+
+  const drawWingRoof = (mirror: boolean) => {
+    const mapX = (x: number) => (mirror ? w - x : x)
+    const poly = (pts: Array<[number, number]>, color: string) =>
+      fillPixelPolygon(
+        ctx,
+        pts.map(([x, y]) => [mapX(x), y]),
+        color,
+      )
+
+    // Outer dark outline of concave upturned wing roof
+    poly(
+      [
+        [54, 14],
+        [43, 14],
+        [36, 20],
+        [24, 24],
+        [12, 23],
+        [2, 18],
+        [4, 26],
+        [15, 31],
+        [54, 34],
+      ],
+      outline,
+    )
+
+    // Main flat golden-orange glazed roof slope
+    poly(
+      [
+        [53, 16],
+        [44, 16],
+        [36, 22],
+        [24, 26],
+        [12, 25],
+        [5, 21],
+        [8, 26],
+        [18, 29],
+        [53, 30],
+      ],
+      roofMid,
+    )
+
+    // Crisp bright gold highlight band along top curve & upturned wing tip
+    poly(
+      [
+        [52, 16],
+        [44, 16],
+        [36, 22],
+        [24, 26],
+        [12, 25],
+        [5, 21],
+        [7, 23],
+        [13, 27],
+        [26, 27],
+        [38, 23],
+        [45, 18],
+        [52, 18],
+      ],
+      roofHi,
+    )
+
+    // Clean 8-bit vertical roof tile ribs (spaced every 5px, no busy dithering)
+    for (let rx = 20; rx <= 49; rx += 5) {
+      const topY = rx > 42 ? 17 : rx > 33 ? 21 : 25
+      drawPixelLine(ctx, mapX(rx), topY, mapX(rx - 2), 29, roofDark, 1)
+    }
+
+    // Crisp cantilevered stone eave beam underneath roof
+    poly(
+      [
+        [6, 26],
+        [16, 30],
+        [54, 30],
+        [54, 34],
+        [15, 34],
+        [8, 29],
+      ],
+      outline,
+    )
+    poly(
+      [
+        [9, 28],
+        [16, 31],
+        [53, 31],
+        [53, 33],
+        [16, 33],
+        [11, 29],
+      ],
+      stoneHi,
+    )
+  }
+
+  drawWingRoof(false)
+  drawWingRoof(true)
+
+  // 2. Left & Right Colonnade Wings (vermilion inner walls + bold off-white pillars)
+  const drawWingBody = (leftEdge: number, rightEdge: number) => {
+    const bw = rightEdge - leftEdge
+    px(ctx, leftEdge, 33, bw, 25, outline)
+    px(ctx, leftEdge + 1, 34, bw - 2, 23, redWall)
+    // Eave shadow & top cornice strip
+    px(ctx, leftEdge + 1, 34, bw - 2, 3, stoneMid)
+    px(ctx, leftEdge + 1, 37, bw - 2, 2, redDark)
+
+    // Bold 8-bit concrete colonnade pillars
+    const pillarCount = 4
+    const step = Math.floor((bw - 4) / (pillarCount - 1))
+    for (let i = 0; i < pillarCount; i += 1) {
+      const px0 = leftEdge + i * step
+      px(ctx, px0, 34, 4, 24, outline)
+      px(ctx, px0 + 1, 34, 2, 23, stoneHi)
+      px(ctx, px0 + 2, 34, 1, 23, stoneDark)
+    }
+  }
+
+  drawWingBody(15, 55)
+  drawWingBody(109, 149)
+
+  // 3. Iconic Raised Central Flat-Topped Portico ("起翹中央大門")
+  // Central recessed hall block
+  px(ctx, 54, 10, 56, 48, outline)
+  px(ctx, 55, 11, 54, 47, bayDark)
+
+  // Heavy top horizontal concrete lintel beam
+  px(ctx, 55, 11, 54, 7, stoneMid)
+  px(ctx, 55, 11, 54, 3, stoneHi)
+  px(ctx, 55, 17, 54, 1, outline)
+
+  // Chunky 8-bit toothed bracket blocks (斗拱) under the lintel
+  for (let bx = 58; bx <= 102; bx += 6) {
+    px(ctx, bx, 18, 4, 3, stoneMid)
+    px(ctx, bx, 18, 4, 1, stoneHi)
+  }
+
+  // Signature navy-blue horizontal plaque with 5 centered golden character squares
+  px(ctx, cx - 14, 21, 28, 7, outline)
+  px(ctx, cx - 13, 22, 26, 5, plaqueBlue)
+  for (let i = 0; i < 5; i += 1) {
+    px(ctx, cx - 9 + i * 4, 24, 2, 2, roofHi)
+  }
+
+  // Grand central portico columns & vertical grille bays
+  // Central glass doorway behind grille
+  px(ctx, cx - 9, 32, 18, 22, glass)
+  // Vertical door mullions inside center & side bays
+  for (const mx of [62, 66, 74, 79, 85, 90, 98, 102]) {
+    px(ctx, mx, 30, 2, 27, stoneDark)
+  }
+  // Horizontal transom bars
+  px(ctx, 58, 29, 48, 2, stoneMid)
+  px(ctx, 58, 49, 48, 2, stoneDark)
+  // Signature crimson center accent ribbon
+  px(ctx, cx - 5, 48, 10, 3, crimson)
+
+  // Four bold vertical concrete portico pillars
+  for (const colX of [56, 70, 90, 104]) {
+    px(ctx, colX, 20, 4, 38, outline)
+    px(ctx, colX + 1, 20, 2, 37, stoneHi)
+    px(ctx, colX + 2, 20, 1, 37, stoneMid)
+  }
+
+  // Twin iconic tall curving cheek-walls / vertical ribs flanking the central portico
+  const drawRib = (mirror: boolean) => {
+    const mapX = (x: number) => (mirror ? w - x : x)
+    const poly = (pts: Array<[number, number]>, color: string) =>
+      fillPixelPolygon(
+        ctx,
+        pts.map(([x, y]) => [mapX(x), y]),
+        color,
+      )
+    poly(
+      [
+        [51, 6],
+        [56, 6],
+        [56, 36],
+        [49, 36],
+        [49, 30],
+        [51, 24],
+      ],
+      outline,
+    )
+    poly(
+      [
+        [52, 7],
+        [55, 7],
+        [55, 34],
+        [51, 34],
+        [51, 29],
+        [52, 24],
+      ],
+      stoneHi,
+    )
+    px(ctx, mapX(54), 8, 1, 26, stoneDark)
+  }
+  drawRib(false)
+  drawRib(true)
+
+  // 4. Broad Monumental Terrace Base, Vermilion-Accented Balustrade & Central Stairs
+  px(ctx, 10, 57, w - 20, 13, outline)
+  px(ctx, 11, 58, w - 22, 11, stoneMid)
+  px(ctx, 11, 58, w - 22, 2, stoneHi)
+  px(ctx, 11, 66, w - 22, 3, stoneDark)
+
+  // Balustrade openings with crisp vermilion backing on left & right wings
+  for (let bx = 14; bx <= 48; bx += 7) {
+    px(ctx, bx, 61, 4, 3, redWall)
+    px(ctx, w - bx - 4, 61, 4, 3, redWall)
+  }
+
+  // Wide central grand stone staircase with stepped cheek walls
+  px(ctx, cx - 30, 57, 60, 15, outline)
+  px(ctx, cx - 29, 58, 58, 13, stoneMid)
+  for (let s = 0; s < 4; s += 1) {
+    const sy = 59 + s * 3
+    const half = 25 + s * 1
+    px(ctx, cx - half, sy, half * 2, 1, stoneHi)
+    px(ctx, cx - half, sy + 2, half * 2, 1, stoneDark)
+  }
+  // Diagonal stepped stair cheek-walls on left & right
+  for (let s = 0; s < 4; s += 1) {
+    px(ctx, cx - 27 - s, 58 + s * 3, 3, 3, stoneHi)
+    px(ctx, cx + 24 + s, 58 + s * 3, 3, 3, stoneHi)
+  }
 
   return c
 }
@@ -1036,7 +1295,7 @@ export function getTaipeiBackdrop(): TaipeiBackdropBank {
   cachedBackdrop = {
     taipeiCityHall: buildTaipeiCityHall(),
     taipei101: buildTaipei101(),
-    sunYatSenHall: buildSunYatSenMemorialSprite(),
+    sunYatSenHall: buildSunYatSenHall(),
     cksMemorialHall: buildCKSMemorialHall(),
     presidentialOffice: buildPresidentialOffice(),
     nvidiaHQ: buildNvidiaHQ(),
