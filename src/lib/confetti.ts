@@ -12,8 +12,8 @@ interface Particle {
   shape: 'ribbon' | 'rect' | 'sun'
 }
 
-// Pure Red / White / Blue palette for ribbons & rectangles
-const CONFETTI_COLORS = ['#D92B3A', '#FFFFFF', '#0052B4', '#1B76E3']
+// Strictly Red & Blue palette for ribbons & rectangles (white is reserved exclusively for the 12-ray sun)
+const CONFETTI_COLORS = ['#D92B3A', '#0052B4', '#E0313F', '#1B76E3']
 
 /**
  * Draws the 12-ray ROC National Flag White Sun (十二道光芒白日) strictly in pure white:
@@ -47,7 +47,7 @@ function drawWhiteFlagSun(ctx: CanvasRenderingContext2D, outerR: number): void {
 
 /**
  * 2D Canvas Encore Confetti controller.
- * Launches red/white/blue ribbons & rectangles plus pure-white 12-ray flag suns from both bottom corners.
+ * Launches red & blue ribbons/rectangles plus pure-white 12-ray flag suns from both bottom corners.
  */
 export class ConfettiCanvasController {
   private canvas: HTMLCanvasElement
@@ -103,7 +103,7 @@ export class ConfettiCanvasController {
         vy: Math.sin(angle) * speed - Math.random() * 4,
         width: shape === 'ribbon' ? 6 : 9,
         height: shape === 'ribbon' ? 22 : 12,
-        // Flag sun particles are strictly pure white; ribbons & rects use red/white/blue
+        // Flag sun particles are strictly pure white; ribbons & rects use red & blue
         color: shape === 'sun' ? '#FFFFFF' : CONFETTI_COLORS[i % CONFETTI_COLORS.length],
         rotation: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * (shape === 'sun' ? 0.14 : 0.24),
