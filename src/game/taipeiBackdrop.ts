@@ -133,218 +133,416 @@ function drawMiniText(
 }
 
 // ============================================================================
-// 1. 台北市政府 (TAIPEI CITY HALL) — Start Area Background (152 x 86)
+// 1. 台北市政府 (TAIPEI CITY HALL) — 8-Bit NES Geometric Style (174 x 88)
 // ============================================================================
 
 function buildTaipeiCityHall(): HTMLCanvasElement {
-  const w = 152
-  const h = 86
+  const w = 174
+  const h = 88
   const [c, ctx] = createCanvas(w, h)
-  const outline = '#242D3C'
-  const wallLight = '#E4DFD5'
-  const wallMid = '#CDC6B8'
-  const wallDark = '#A49E90'
-  const glass = '#3D5A73'
-  const glassHi = '#6A8FAD'
+  const cx = 87
 
-  // Left & Right broad wings (雙十 / H-wing civic architecture)
-  px(ctx, 4, 28, 144, 58, outline)
-  px(ctx, 5, 29, 142, 57, wallMid)
-  px(ctx, 5, 29, 142, 4, wallLight)
+  const outline = '#2B2622'
+  const sandHi = '#EFE0BE'
+  const sandMid = '#DEC79A'
+  const sandShade = '#BA9F74'
+  const brownHi = '#C2A68C'
+  const brownMid = '#A68970'
+  const brownDark = '#7D6450'
+  const winDark = '#3A4B59'
+  const winMid = '#5F798C'
+  const leafDark = '#3B6E30'
+  const leafHi = '#62A844'
+  const gold = '#F6C644'
+  const stepHi = '#ECE8DF'
+  const stepMid = '#C8C3B8'
+  const stepDark = '#8E887D'
 
-  // Wing parapet caps
-  px(ctx, 4, 24, 38, 6, outline)
-  px(ctx, 5, 25, 36, 4, wallLight)
-  px(ctx, 110, 24, 38, 6, outline)
-  px(ctx, 111, 25, 36, 4, wallLight)
-
-  // Elevated central main hall block
-  px(ctx, 38, 14, 76, 72, outline)
-  px(ctx, 39, 15, 74, 71, wallLight)
-  px(ctx, 42, 15, 68, 4, '#F4F0E8')
-
-  // Rooftop mechanical crown & flagpole
-  px(ctx, 56, 8, 40, 7, outline)
-  px(ctx, 57, 9, 38, 5, wallMid)
-  px(ctx, 75, 0, 2, 9, outline)
-  px(ctx, 77, 1, 7, 4, '#D92B3A')
-  px(ctx, 77, 1, 3, 2, '#0052B4')
-
-  // Wing recessed window grids (left & right)
-  for (let row = 0; row < 4; row += 1) {
-    const wy = 35 + row * 10
-    for (let col = 0; col < 5; col += 1) {
-      px(ctx, 9 + col * 6, wy, 4, 6, glass)
-      px(ctx, 9 + col * 6, wy, 2, 2, glassHi)
-      px(ctx, 114 + col * 6, wy, 4, 6, glass)
-      px(ctx, 114 + col * 6, wy, 2, 2, glassHi)
+  // 1. Recessed U-shaped central courtyard back wall
+  px(ctx, cx - 32, 24, 64, 58, outline)
+  px(ctx, cx - 31, 25, 62, 57, sandMid)
+  px(ctx, cx - 31, 25, 62, 3, sandHi)
+  // Upper slit windows + lower glass grid in recessed courtyard
+  for (let wx = cx - 22; wx <= cx + 18; wx += 6) {
+    px(ctx, wx, 30, 3, 4, winDark)
+  }
+  for (let row = 0; row < 3; row += 1) {
+    const wy = 37 + row * 6
+    for (let wx = cx - 22; wx <= cx + 18; wx += 6) {
+      px(ctx, wx, wy, 4, 4, winMid)
+      px(ctx, wx, wy, 4, 1, winDark)
     }
   }
 
-  // Central facade iconic vertical window ribs
-  for (let row = 0; row < 4; row += 1) {
-    const wy = 22 + row * 10
-    for (let col = 0; col < 10; col += 1) {
-      px(ctx, 44 + col * 6 + (col >= 5 ? 4 : 0), wy, 4, 6, glass)
-      px(ctx, 44 + col * 6 + (col >= 5 ? 4 : 0), wy, 2, 2, glassHi)
+  // 2. Outer left & right mid-height sandstone office wings
+  const drawOuterWing = (leftEdge: number, isRight: boolean) => {
+    const bw = 42
+    px(ctx, leftEdge, 22, bw, 58, outline)
+    px(ctx, leftEdge + 1, 23, bw - 2, 56, sandMid)
+    px(ctx, leftEdge + 1, 23, bw - 2, 3, sandHi)
+    // Stepped outer end setback
+    const endX = isRight ? leftEdge + bw - 3 : leftEdge - 3
+    px(ctx, endX, 27, 4, 53, outline)
+    px(ctx, endX + 1, 28, 2, 51, sandShade)
+    // Window grid across mid-height wing
+    for (let row = 0; row < 5; row += 1) {
+      const wy = 30 + row * 6
+      for (let col = 0; col < 6; col += 1) {
+        const wx = leftEdge + 5 + col * 5
+        px(ctx, wx, wy, 3, 4, winDark)
+        px(ctx, wx, wy + 2, 3, 2, winMid)
+      }
+    }
+    // Lower protruding brown-taupe stone wing podium
+    const podX = isRight ? leftEdge - 2 : leftEdge - 5
+    px(ctx, podX, 60, bw + 7, 22, outline)
+    px(ctx, podX + 1, 61, bw + 5, 20, brownMid)
+    px(ctx, podX + 1, 61, bw + 5, 3, brownHi)
+    // Ribbon windows & dark ground portals along podium
+    for (let i = 0; i < 4; i += 1) {
+      const rx = podX + 5 + i * 10
+      px(ctx, rx, 66, 7, 4, outline)
+      px(ctx, rx + 1, 67, 5, 2, winMid)
+      px(ctx, rx, 73, 7, 8, outline)
+      px(ctx, rx + 1, 74, 5, 7, winDark)
     }
   }
+  drawOuterWing(12, false)
+  drawOuterWing(w - 54, true)
 
-  // Grand civic entrance colonnade & plaza steps
-  px(ctx, 52, 64, 48, 22, outline)
-  px(ctx, 53, 65, 46, 21, '#2B3647')
-  // Pillars
-  for (let i = 0; i < 5; i += 1) {
-    px(ctx, 55 + i * 10, 66, 3, 20, wallLight)
+  // 3. Twin iconic tall sandstone wing towers flanking the U-courtyard!
+  const drawTallTower = (leftX: number, isRight: boolean) => {
+    // Inner recessed courtyard return wall (3D perspective depth!)
+    const innerX = isRight ? leftX - 14 : leftX + 20
+    fillPixelPolygon(
+      ctx,
+      isRight
+        ? [
+            [leftX, 8],
+            [innerX, 20],
+            [innerX, 78],
+            [leftX, 78],
+          ]
+        : [
+            [leftX + 20, 8],
+            [innerX + 14, 20],
+            [innerX + 14, 78],
+            [leftX + 20, 78],
+          ],
+      outline,
+    )
+    fillPixelPolygon(
+      ctx,
+      isRight
+        ? [
+            [leftX, 10],
+            [innerX + 1, 21],
+            [innerX + 1, 77],
+            [leftX, 77],
+          ]
+        : [
+            [leftX + 20, 10],
+            [innerX + 13, 21],
+            [innerX + 13, 77],
+            [leftX + 20, 77],
+          ],
+      isRight ? sandHi : sandShade,
+    )
+    // Courtyard inner-wall windows
+    for (let row = 0; row < 6; row += 1) {
+      const wy = 24 + row * 7
+      const wx1 = isRight ? leftX - 5 : leftX + 23
+      const wx2 = isRight ? leftX - 10 : leftX + 28
+      px(ctx, wx1, wy, 2, 4, winDark)
+      px(ctx, wx2, wy + 2, 2, 4, winDark)
+    }
+
+    // Outer narrow dark-windowed tower cheek
+    const sideX = isRight ? leftX + 19 : leftX - 5
+    px(ctx, sideX, 12, 6, 68, outline)
+    px(ctx, sideX + 1, 13, 4, 66, sandShade)
+    for (let row = 0; row < 7; row += 1) {
+      px(ctx, sideX + 2, 18 + row * 7, 2, 4, winDark)
+    }
+
+    // Front tall smooth sandstone tower pillar face
+    px(ctx, leftX, 8, 20, 73, outline)
+    px(ctx, leftX + 1, 9, 18, 71, sandMid)
+    px(ctx, leftX + 1, 9, 18, 3, sandHi)
+    px(ctx, leftX + 1, 9, 5, 71, sandHi)
+    // Subtle sandstone ashlar grid lines
+    for (const gy of [22, 36, 50, 64]) {
+      px(ctx, leftX + 1, gy, 18, 1, sandShade)
+    }
+    px(ctx, leftX + 10, 12, 1, 68, sandShade)
   }
-  // Golden/blue civic plaque above entrance
-  px(ctx, 60, 60, 32, 5, outline)
-  px(ctx, 61, 61, 30, 3, '#1C4E96')
-  px(ctx, 65, 62, 22, 1, '#F6C84C')
+  drawTallTower(46, false)
+  drawTallTower(w - 66, true)
 
-  // Ground shadow base
-  px(ctx, 4, 82, 144, 4, wallDark)
+  // 4. Protruding Central Brown-Stone Entrance Pavilion + Rooftop Bushes + 4 Gold Characters
+  // Lush green rooftop planter hedges on top of the entrance pavilion
+  for (const bx of [cx - 21, cx - 14, cx - 7, cx + 4, cx + 11, cx + 17]) {
+    px(ctx, bx - 1, 41, 7, 6, outline)
+    px(ctx, bx, 42, 5, 5, leafDark)
+    px(ctx, bx, 42, 3, 2, leafHi)
+  }
+
+  // Main brown-taupe granite entrance block
+  px(ctx, cx - 24, 46, 48, 36, outline)
+  px(ctx, cx - 23, 47, 46, 34, brownMid)
+  px(ctx, cx - 23, 47, 46, 3, brownHi)
+  px(ctx, cx + 14, 47, 9, 34, brownDark)
+
+  // Four iconic golden civic emblem squares ("臺北市政府" / 四金字)
+  for (let i = 0; i < 4; i += 1) {
+    const gx = cx - 11 + i * 6
+    px(ctx, gx, 53, 3, 3, outline)
+    px(ctx, gx, 52, 3, 3, gold)
+  }
+
+  // Deep recessed grand glass lobby portal + twin entrance pillars
+  px(ctx, cx - 15, 61, 30, 21, outline)
+  px(ctx, cx - 14, 62, 28, 20, winDark)
+  px(ctx, cx - 9, 64, 18, 18, winMid)
+  // Glass mullion lines inside lobby
+  px(ctx, cx - 9, 71, 18, 1, winDark)
+  px(ctx, cx - 1, 64, 2, 18, winDark)
+  // Twin brown-stone entrance columns
+  px(ctx, cx - 10, 63, 3, 19, brownHi)
+  px(ctx, cx + 7, 63, 3, 19, brownHi)
+
+  // 5. Broad Civic Plaza Terrace & Grand Central Entrance Steps
+  px(ctx, 4, 80, w - 8, 7, outline)
+  px(ctx, 5, 81, w - 10, 5, stepMid)
+  px(ctx, 5, 81, w - 10, 2, stepHi)
+
+  // Wide stepped central staircase
+  px(ctx, cx - 34, 79, 68, 9, outline)
+  px(ctx, cx - 33, 80, 66, 7, stepMid)
+  px(ctx, cx - 30, 81, 60, 1, stepHi)
+  px(ctx, cx - 31, 83, 62, 1, stepHi)
+  px(ctx, cx - 32, 85, 64, 1, stepDark)
+  // Stepped side cheek walls on stairs
+  for (let s = 0; s < 3; s += 1) {
+    px(ctx, cx - 32 - s, 79 + s * 2, 4, 3, stepHi)
+    px(ctx, cx + 28 + s, 79 + s * 2, 4, 3, stepHi)
+  }
 
   return c
 }
 
 // ============================================================================
-// 2. 台北 101 (TAIPEI 101) — Iconic 8-Tier Bamboo Pagoda Tower (72 x 186)
+// 2. 台北 101 (TAIPEI 101) — 8-Bit NES Geometric Style (98 x 192)
 // ============================================================================
 
 function buildTaipei101(): HTMLCanvasElement {
-  const w = 72
-  const h = 186
+  const w = 98
+  const h = 192
   const [c, ctx] = createCanvas(w, h)
-  const cx = 36
-  const outline = '#17303A'
-  const glassDark = '#2D6C74'
-  const glassMid = '#4FA5AB'
-  const glassLight = '#85D4D6'
-  const frame = '#1F4952'
-  const gold = '#F2C94C'
+  const cx = 49
 
-  // Needle spire
-  px(ctx, cx - 1, 2, 2, 24, outline)
-  px(ctx, cx, 3, 1, 22, '#DCEFF2')
-  // Pinnacle stepped crown
-  px(ctx, cx - 4, 24, 8, 8, outline)
-  px(ctx, cx - 3, 25, 6, 6, glassLight)
-  px(ctx, cx - 7, 31, 14, 9, outline)
-  px(ctx, cx - 6, 32, 12, 7, glassMid)
-  px(ctx, cx - 5, 33, 4, 5, glassLight)
+  const outline = '#1C2E34'
+  const tealDark = '#1E5C62'
+  const tealMid = '#338C90'
+  const tealHi = '#62C7C4'
+  const goldHi = '#F8CC48'
+  const goldDark = '#C48418'
+  const stoneHi = '#ECE6D8'
+  const stoneMid = '#CFC8B8'
+  const stoneDark = '#989184'
+  const silverHi = '#DCE4E8'
+  const silverMid = '#A8B6BE'
+  const doorDark = '#323E48'
 
-  // 8 iconic stacked inverted-trapezoid bamboo segments (pagoda modules)
-  const tierHeight = 13
-  const startY = 40
+  // 1. Slender striped silver spire + golden stepped pinnacle collar + top turret
+  px(ctx, cx - 2, 2, 4, 15, outline)
+  px(ctx, cx - 1, 3, 2, 13, silverHi)
+  for (let sy = 5; sy <= 13; sy += 3) {
+    px(ctx, cx - 1, sy, 2, 1, silverMid)
+  }
+
+  // Golden stepped spire collar
+  px(ctx, cx - 4, 16, 8, 5, outline)
+  px(ctx, cx - 3, 17, 6, 3, goldHi)
+  px(ctx, cx - 3, 19, 6, 1, goldDark)
+
+  // Narrow octagonal observation turret with golden ring & battlement crown
+  px(ctx, cx - 6, 21, 12, 5, outline)
+  px(ctx, cx - 5, 22, 10, 3, silverHi)
+  px(ctx, cx - 7, 25, 14, 4, outline)
+  px(ctx, cx - 6, 26, 12, 2, goldHi)
+  px(ctx, cx - 6, 28, 12, 10, outline)
+  px(ctx, cx - 5, 29, 10, 8, tealMid)
+  px(ctx, cx - 5, 31, 10, 1, silverHi)
+  px(ctx, cx - 5, 34, 10, 1, silverHi)
+  // Upper crown collar
+  px(ctx, cx - 9, 36, 18, 5, outline)
+  px(ctx, cx - 8, 37, 16, 3, stoneHi)
+  px(ctx, cx - 6, 36, 3, 2, tealHi)
+  px(ctx, cx + 3, 36, 3, 2, tealHi)
+
+  // 2. Eight Iconic Stacked Flared Bamboo Modules with Golden Ruyi Ornaments!
+  const tierH = 12
+  const startY = 41
   for (let t = 0; t < 8; t += 1) {
-    const ty = startY + t * tierHeight
-    const topHalf = 15
+    const ty = startY + t * tierH
+    const topHalf = 14
     const botHalf = 11
 
-    // Outer dark pixel outline
     fillPixelPolygon(
       ctx,
       [
         [cx - topHalf - 1, ty],
         [cx + topHalf + 1, ty],
-        [cx + botHalf + 1, ty + tierHeight],
-        [cx - botHalf - 1, ty + tierHeight],
+        [cx + botHalf + 1, ty + tierH],
+        [cx - botHalf - 1, ty + tierH],
       ],
       outline,
     )
-    // Turquoise glass body
     fillPixelPolygon(
       ctx,
       [
         [cx - topHalf, ty + 1],
         [cx + topHalf, ty + 1],
-        [cx + botHalf, ty + tierHeight - 1],
-        [cx - botHalf, ty + tierHeight - 1],
+        [cx + botHalf, ty + tierH - 1],
+        [cx - botHalf, ty + tierH - 1],
       ],
-      glassMid,
+      tealMid,
     )
-    // Left sunlit sheen & right shadow
+    // Left sunlit glass facet & right shadow facet
     fillPixelPolygon(
       ctx,
       [
         [cx - topHalf + 1, ty + 1],
-        [cx - 3, ty + 1],
-        [cx - 2, ty + tierHeight - 1],
-        [cx - botHalf + 1, ty + tierHeight - 1],
+        [cx - 2, ty + 1],
+        [cx - 2, ty + tierH - 1],
+        [cx - botHalf + 1, ty + tierH - 1],
       ],
-      glassLight,
+      tealHi,
     )
     fillPixelPolygon(
       ctx,
       [
         [cx + 4, ty + 1],
         [cx + topHalf, ty + 1],
-        [cx + botHalf, ty + tierHeight - 1],
-        [cx + 3, ty + tierHeight - 1],
+        [cx + botHalf, ty + tierH - 1],
+        [cx + 3, ty + tierH - 1],
       ],
-      glassDark,
+      tealDark,
     )
 
-    // Horizontal window mullion lines
-    px(ctx, cx - 12, ty + 4, 24, 1, frame)
-    px(ctx, cx - 11, ty + 8, 22, 1, frame)
+    // Crisp horizontal glass mullion lines & vertical corner ribs
+    px(ctx, cx - 12, ty + 4, 24, 1, tealDark)
+    px(ctx, cx - 11, ty + 8, 22, 1, tealDark)
+    px(ctx, cx - 7, ty + 1, 1, tierH - 2, tealDark)
+    px(ctx, cx + 6, ty + 1, 1, tierH - 2, tealDark)
 
-    // Upturned ruyi corner eaves
-    px(ctx, cx - topHalf - 2, ty - 1, 3, 2, outline)
-    px(ctx, cx + topHalf, ty - 1, 3, 2, outline)
-    px(ctx, cx - topHalf - 1, ty, 2, 1, glassLight)
-    px(ctx, cx + topHalf, ty, 2, 1, glassDark)
+    // Iconic upturned golden ruyi corner accents on left & right eaves
+    px(ctx, cx - topHalf - 2, ty, 3, 4, outline)
+    px(ctx, cx - topHalf - 1, ty + 1, 2, 2, goldHi)
+    px(ctx, cx + topHalf - 1, ty, 3, 4, outline)
+    px(ctx, cx + topHalf - 1, ty + 1, 2, 2, goldHi)
 
-    // Iconic golden circular coin ornament near the bottom tier
-    if (t === 7) {
-      px(ctx, cx - 4, ty + 2, 8, 8, outline)
-      px(ctx, cx - 3, ty + 3, 6, 6, gold)
-      px(ctx, cx - 1, ty + 5, 2, 2, frame)
-    }
+    // Iconic center-top golden T-shaped ruyi emblem on every bamboo tier!
+    px(ctx, cx - 3, ty, 6, 3, outline)
+    px(ctx, cx - 2, ty + 1, 4, 2, goldHi)
+    px(ctx, cx - 1, ty + 2, 2, 3, outline)
+    px(ctx, cx - 1, ty + 2, 2, 2, goldDark)
   }
 
-  // Tapered main lower shaft + shopping mall podium base
-  const baseTop = startY + 8 * tierHeight // 144
+  // 3. Silver Belt Band & Iconic Golden Circular Ancient Coin Medallion (古錢徽飾)
+  const beltY = startY + 8 * tierH // 137
+  px(ctx, cx - 14, beltY - 2, 28, 6, outline)
+  px(ctx, cx - 13, beltY - 1, 26, 4, stoneHi)
+  px(ctx, cx - 14, beltY - 2, 3, 6, goldHi)
+  px(ctx, cx + 11, beltY - 2, 3, 6, goldHi)
+
+  // Golden circular coin ornament right at center
+  px(ctx, cx - 5, beltY - 4, 10, 10, outline)
+  px(ctx, cx - 4, beltY - 3, 8, 8, goldHi)
+  px(ctx, cx - 2, beltY - 1, 4, 4, tealHi)
+  px(ctx, cx - 1, beltY, 2, 2, tealMid)
+
+  // 4. Tapered Lower Glass Tower Base with Center Silver Louver Stripes
+  const baseTop = beltY + 4 // 141
   fillPixelPolygon(
     ctx,
     [
-      [cx - 13, baseTop],
-      [cx + 13, baseTop],
-      [cx + 20, h],
-      [cx - 20, h],
+      [cx - 12, baseTop],
+      [cx + 12, baseTop],
+      [cx + 17, h - 8],
+      [cx - 17, h - 8],
     ],
     outline,
   )
   fillPixelPolygon(
     ctx,
     [
-      [cx - 12, baseTop + 1],
-      [cx + 12, baseTop + 1],
-      [cx + 19, h],
-      [cx - 19, h],
-    ],
-    glassDark,
-  )
-  fillPixelPolygon(
-    ctx,
-    [
       [cx - 11, baseTop + 1],
-      [cx - 1, baseTop + 1],
-      [cx - 2, h],
-      [cx - 17, h],
+      [cx + 11, baseTop + 1],
+      [cx + 16, h - 9],
+      [cx - 16, h - 9],
     ],
-    glassMid,
+    tealMid,
   )
-  for (let y = baseTop + 6; y < h - 4; y += 6) {
-    px(ctx, cx - 14, y, 28, 1, '#98E2E4')
+  // Center vertical silver-white louver panel
+  px(ctx, cx - 5, baseTop + 2, 10, h - baseTop - 16, silverHi)
+  for (let ly = baseTop + 4; ly < h - 18; ly += 3) {
+    px(ctx, cx - 5, ly, 10, 1, silverMid)
+  }
+  // Flanking dark glass window stripes on tapered base
+  for (let ly = baseTop + 4; ly < h - 14; ly += 4) {
+    px(ctx, cx - 11, ly, 5, 2, tealDark)
+    px(ctx, cx + 6, ly, 5, 2, tealDark)
   }
 
-  // Flanking podium wings
-  px(ctx, 4, h - 22, 16, 22, outline)
-  px(ctx, 5, h - 21, 14, 21, glassMid)
-  px(ctx, w - 20, h - 22, 16, 22, outline)
-  px(ctx, w - 19, h - 21, 14, 21, glassDark)
+  // 5. Stepped Warm-Beige Shopping Mall Podium Wings + Central Grand Portico & Steps
+  // Upper podium setback steps
+  px(ctx, cx - 27, h - 28, 14, 24, outline)
+  px(ctx, cx - 26, h - 27, 12, 22, stoneMid)
+  px(ctx, cx - 26, h - 27, 12, 2, stoneHi)
+  px(ctx, cx + 13, h - 28, 14, 24, outline)
+  px(ctx, cx + 14, h - 27, 12, 22, stoneMid)
+  px(ctx, cx + 14, h - 27, 12, 2, stoneHi)
+
+  // Mid podium setback wings
+  px(ctx, cx - 35, h - 23, 21, 19, outline)
+  px(ctx, cx - 34, h - 22, 19, 17, stoneHi)
+  px(ctx, cx - 34, h - 19, 19, 2, stoneMid)
+  px(ctx, cx + 14, h - 23, 21, 19, outline)
+  px(ctx, cx + 15, h - 22, 19, 17, stoneHi)
+  px(ctx, cx + 15, h - 19, 19, 2, stoneMid)
+
+  // Lower wide stone podium wings with recessed dark windows
+  px(ctx, 6, h - 18, 28, 14, outline)
+  px(ctx, 7, h - 17, 26, 12, stoneMid)
+  px(ctx, 7, h - 17, 26, 3, stoneHi)
+  px(ctx, w - 34, h - 18, 28, 14, outline)
+  px(ctx, w - 33, h - 17, 26, 12, stoneMid)
+  px(ctx, w - 33, h - 17, 26, 3, stoneHi)
+  for (let i = 0; i < 3; i += 1) {
+    px(ctx, 11 + i * 7, h - 12, 5, 6, doorDark)
+    px(ctx, w - 30 + i * 7, h - 12, 5, 6, doorDark)
+  }
+
+  // Grand central white-stone entrance portico
+  px(ctx, cx - 12, h - 21, 24, 17, outline)
+  px(ctx, cx - 11, h - 20, 22, 4, stoneHi)
+  px(ctx, cx - 10, h - 16, 20, 12, doorDark)
+  px(ctx, cx - 10, h - 16, 4, 12, stoneHi)
+  px(ctx, cx + 6, h - 16, 4, 12, stoneHi)
+  px(ctx, cx - 5, h - 13, 10, 9, '#506472')
+  px(ctx, cx - 1, h - 13, 2, 9, doorDark)
+
+  // Wide stepped plaza terrace base & central entrance stairs
+  px(ctx, 2, h - 6, w - 4, 6, outline)
+  px(ctx, 3, h - 5, w - 6, 4, stoneMid)
+  px(ctx, 3, h - 5, w - 6, 2, stoneHi)
+  px(ctx, cx - 18, h - 7, 36, 7, outline)
+  px(ctx, cx - 17, h - 6, 34, 5, stoneMid)
+  px(ctx, cx - 15, h - 6, 30, 1, stoneHi)
+  px(ctx, cx - 16, h - 4, 32, 1, stoneHi)
+  px(ctx, cx - 17, h - 2, 34, 1, stoneDark)
 
   return c
 }
