@@ -156,9 +156,9 @@ export function buildLevel11(): LevelData {
   setTile(94, 9, 'question-multicoin')
   multiCoinCounts.set(tileKey(94, 9), 5)
 
-  // Midpoint bricks (cols 100–101)
+  // Midpoint bricks (cols 100–101) — Col 101 is the iconic SMB 1-1 Starman brick!
   setTile(100, 9, 'brick')
-  setTile(101, 9, 'question-coin')
+  setTile(101, 9, 'brick-star')
 
   // 5. Section 4 — Triangle ? blocks & high bridges (cols 106–131)
   setTile(106, 9, 'question-coin')

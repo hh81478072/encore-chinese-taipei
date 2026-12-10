@@ -7,6 +7,7 @@ export type TileKind =
   | 'empty'
   | 'ground'
   | 'brick'
+  | 'brick-star'
   | 'question-coin'
   | 'question-powerup'
   | 'question-multicoin'
@@ -40,6 +41,8 @@ export interface PlayerState {
   onGround: boolean
   form: PlayerForm
   invulnTimer: number
+  starTimer: number
+  starCombo: number
   coyoteTimer: number
   jumpBufferTimer: number
   jumpHeld: boolean
@@ -73,7 +76,7 @@ export interface EnemyState {
 
 export interface PowerUpItem {
   id: number
-  kind: 'mushroom'
+  kind: 'mushroom' | 'star'
   x: number
   y: number
   vx: number

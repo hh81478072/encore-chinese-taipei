@@ -116,6 +116,8 @@ const ENEMY_PALETTE: Palette = {
   c: '#CBDDF2', // milk carton cool side shadow
   N: '#1E6FE8', // milk carton vivid cobalt blue
   n: '#6EB8FF', // milk carton light blue highlight
+  U: '#0038A8', // KMT emblem deep cobalt blue (青天)
+  u: '#2478FF', // KMT emblem bright sparkling blue
   P: '#FF8AA0', // milk carton cute rosy cheek
   G: '#32B848', // frog vivid green
   g: '#86F266', // frog bright highlight
@@ -876,6 +878,46 @@ const POWERUP_MUSHROOM = [
   '.KKKKKKKKKKKKKK.',
 ]
 
+// 長眼睛的國民黨徽 (Invincibility Starman — Blue Sky, 12-Ray White Sun with Cute Eyes, 16x16)
+const POWERUP_STAR_FRAMES = [
+  [
+    '.....KKKKKK.....',
+    '...KKUUUUUUKK...',
+    '..KUUUUWWUUUUK..',
+    '.KUUWUUWWUUWUUK.',
+    '.KUUWWUUUUWWUUK.',
+    'KUWUUUWWWWUUUWUK',
+    'KUWWUWKWWKWUWWUK',
+    'KWWUUWKWWKWUUWWK',
+    'KWWUUWKWWKWUUWWK',
+    'KUWWUWWWWWWUWWUK',
+    'KUWUUUWWWWUUUWUK',
+    '.KUUWWUUUUWWUUK.',
+    '.KUUWUUWWUUWUUK.',
+    '..KUUUUWWUUUUK..',
+    '...KKUUUUUUKK...',
+    '.....KKKKKK.....',
+  ],
+  [
+    '.....KKKKKK.....',
+    '...KKuuuuuuKK...',
+    '..KuuuuWWuuuuK..',
+    '.KuuWuuWWuuWuuK.',
+    '.KuuWWuuuuWWuuK.',
+    'KuWuuuWWWWuuuWuK',
+    'KuWWuWKWWKWuWWuK',
+    'KWWuuWKWWKWuuWWK',
+    'KWWuuWKWWKWuuWWK',
+    'KuWWuWWWWWWuWWuK',
+    'KuWuuuWWWWuuuWuK',
+    '.KuuWWuuuuWWuuK.',
+    '.KuuWuuWWuuWuuK.',
+    '..KuuuuWWuuuuK..',
+    '...KKuuuuuuKK...',
+    '.....KKKKKK.....',
+  ],
+]
+
 const COIN_FRAMES = [
   [
     '.....KKKKKK.....',
@@ -987,6 +1029,7 @@ export interface SpriteBank {
   }
   items: {
     mushroom: HTMLCanvasElement
+    stars: HTMLCanvasElement[]
     coins: HTMLCanvasElement[]
   }
 }
@@ -1075,6 +1118,7 @@ export function getSpriteBank(): SpriteBank {
     },
     items: {
       mushroom: renderMatrix(POWERUP_MUSHROOM, ENEMY_PALETTE),
+      stars: POWERUP_STAR_FRAMES.map((m) => renderMatrix(m, ENEMY_PALETTE)),
       coins: COIN_FRAMES.map((m) => renderMatrix(m, ENEMY_PALETTE)),
     },
   }

@@ -54,6 +54,8 @@ class ChiptuneEngine {
   private volume = 0.65
   private muted = false
   private bgmPlaying = false
+  private starMode = false
+  private starStep = 0
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null
@@ -93,6 +95,16 @@ class ChiptuneEngine {
 
   public isMuted(): boolean {
     return this.muted
+  }
+
+  public setStarMode(active: boolean): void {
+    if (this.starMode === active) return
+    this.starMode = active
+    this.starStep = 0
+    if (this.bgmPlaying) {
+      this.stopBgm()
+      this.startBgm()
+    }
   }
 
   private scheduleBgmNote(
@@ -199,12 +211,18 @@ class ChiptuneEngine {
 
     this.bgmPlaying = true
     this.bgmTick = 0
+    this.starStep = 0
     this.nextTickTime = ctx.currentTime + 0.04
 
     const bus = ctx.createGain()
     bus.gain.value = 1
     bus.connect(this.masterGain)
     this.bgmGain = bus
+
+    // Hyper-energetic 16-step invincibility riff (C-major / B-step ostinato!)
+    const starLeadMidi = [72, 72, 72, 62, 72, 0, 72, 62, 71, 71, 71, 60, 71, 0, 71, 60]
+    const starBassMidi = [48, 0, 55, 0, 60, 0, 55, 0, 47, 0, 53, 0, 59, 0, 53, 0]
+    const starStepSec = 0.105
 
     const lookaheadSec = 0.15
     const schedule = () => {
@@ -213,6 +231,41 @@ class ChiptuneEngine {
       // Prevent runaway catch-up if tab was backgrounded
       if (this.nextTickTime < now - 0.3) {
         this.nextTickTime = now + 0.02
+      }
+
+      if (this.starMode) {
+        while (this.nextTickTime < now + lookaheadSec) {
+          const step = this.starStep % starLeadMidi.length
+          if (!this.muted) {
+            const lead = starLeadMidi[step]
+            if (lead > 0) {
+              this.scheduleBgmNote(
+                this.ctx,
+                this.bgmGain,
+                this.nextTickTime,
+                starStepSec * 0.85,
+                midiToFreq(lead),
+                'square',
+                0.055,
+              )
+            }
+            const bass = starBassMidi[step]
+            if (bass > 0) {
+              this.scheduleBgmNote(
+                this.ctx,
+                this.bgmGain,
+                this.nextTickTime,
+                starStepSec * 1.4,
+                midiToFreq(bass),
+                'triangle',
+                0.085,
+              )
+            }
+          }
+          this.starStep = (this.starStep + 1) % starLeadMidi.length
+          this.nextTickTime += starStepSec
+        }
+        return
       }
 
       while (this.nextTickTime < now + lookaheadSec) {

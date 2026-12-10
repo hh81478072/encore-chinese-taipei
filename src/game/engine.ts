@@ -241,6 +241,7 @@ export class SuperWananEngine {
 
   private loadStageAtSpawn(targetPhase: GamePhase, useCheckpoint: boolean): void {
     this.clearInputs()
+    chiptune.setStarMode(false)
     this.level = buildLevel11()
     this.timeLeft = 400
     this.timeAccum = 0
@@ -269,6 +270,8 @@ export class SuperWananEngine {
       onGround: true,
       form: 'small',
       invulnTimer: 0,
+      starTimer: 0,
+      starCombo: 0,
       coyoteTimer: 0,
       jumpBufferTimer: 0,
       jumpHeld: false,
@@ -417,6 +420,14 @@ export class SuperWananEngine {
 
     if (p.invulnTimer > 0) {
       p.invulnTimer = Math.max(0, p.invulnTimer - dt)
+    }
+
+    if (p.starTimer > 0) {
+      p.starTimer = Math.max(0, p.starTimer - dt)
+      if (p.starTimer === 0) {
+        p.starCombo = 0
+        chiptune.setStarMode(false)
+      }
     }
 
     // Horizontal movement
@@ -647,6 +658,14 @@ export class SuperWananEngine {
       return
     }
 
+    if (tile === 'brick-star') {
+      this.setTile(col, row, 'used')
+      this.addBump(col, row)
+      this.spawnStar(col, row)
+      chiptune.playPowerUpAppear()
+      return
+    }
+
     if (tile === 'brick') {
       if (this.player.form === 'super') {
         this.setTile(col, row, 'empty')
@@ -698,6 +717,22 @@ export class SuperWananEngine {
     })
   }
 
+  private spawnStar(col: number, row: number): void {
+    this.items.push({
+      id: this.nextEntityId++,
+      kind: 'star',
+      x: col * TILE_SIZE + 1,
+      y: row * TILE_SIZE,
+      vx: 66,
+      vy: 0,
+      w: 14,
+      h: 14,
+      emergeStartY: row * TILE_SIZE,
+      emerging: true,
+      collected: false,
+    })
+  }
+
   private stepItems(dt: number): void {
     const p = this.player
     for (const item of this.items) {
@@ -708,6 +743,9 @@ export class SuperWananEngine {
         if (item.y <= item.emergeStartY - TILE_SIZE) {
           item.y = item.emergeStartY - TILE_SIZE
           item.emerging = false
+          if (item.kind === 'star') {
+            item.vy = -195
+          }
         }
       } else {
         item.vy = Math.min(MAX_FALL_SPEED, item.vy + GRAVITY_FALL * dt)
@@ -717,14 +755,23 @@ export class SuperWananEngine {
           item.vx = -prevVx
         }
         item.y += item.vy * dt
-        this.resolveSimpleVerticalTiles(item)
+        const landed = this.resolveSimpleVerticalTiles(item)
+        if (landed && item.kind === 'star') {
+          item.vy = -215
+        }
       }
 
       if (this.overlaps(p, item)) {
         item.collected = true
         this.score += 1000
         chiptune.playPowerUpCollect()
-        if (p.form === 'small') {
+        if (item.kind === 'star') {
+          p.starTimer = 11
+          p.starCombo = 0
+          chiptune.setStarMode(true)
+          this.spawnFloatingScore(p.x, p.y - 10, '無敵!', '#FFE259')
+          this.spawnConfettiBurst(p.x + p.w / 2, p.y + p.h / 2, 18)
+        } else if (p.form === 'small') {
           const prevBottom = p.y + p.h
           p.form = 'super'
           p.h = SUPER_H
@@ -748,7 +795,8 @@ export class SuperWananEngine {
       if (!enemy.alive) {
         if (enemy.squishTimer > 0) {
           enemy.squishTimer -= dt
-          if (enemy.kind === 'bluebird') {
+          if (enemy.kind === 'bluebird' || enemy.vy !== 0) {
+            enemy.x += enemy.vx * dt
             enemy.vy = Math.min(MAX_FALL_SPEED, enemy.vy + 460 * dt)
             enemy.y += enemy.vy * dt
           }
@@ -832,6 +880,21 @@ export class SuperWananEngine {
 
       // Player vs Enemy interaction
       if (this.overlaps(p, enemy)) {
+        if (p.starTimer > 0) {
+          // Starman invincibility: instantly knock out any enemy on touch!
+          enemy.alive = false
+          enemy.squishTimer = 0.72
+          enemy.vy = -175
+          enemy.vx = p.facing * 88
+          p.starCombo += 1
+          const pts = Math.min(1000, 200 * Math.pow(2, p.starCombo - 1))
+          this.score += pts
+          chiptune.playShellKick()
+          this.spawnFloatingScore(enemy.x, enemy.y - 6, String(pts), '#FFE259')
+          this.spawnConfettiBurst(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, 8)
+          continue
+        }
+
         const playerBottom = p.y + p.h
         const stompThreshold = enemy.y + enemy.h * 0.65
         const isStomping = p.vy > 0 && playerBottom <= stompThreshold + 5
@@ -906,6 +969,9 @@ export class SuperWananEngine {
     if (this.phase === 'dying') return
     this.phase = 'dying'
     this.clearInputs()
+    this.player.starTimer = 0
+    this.player.starCombo = 0
+    chiptune.setStarMode(false)
     this.player.deadVy = -260
     this.player.deadTimer = 1.5
     chiptune.playDie()
@@ -941,6 +1007,9 @@ export class SuperWananEngine {
     if (p.x + p.w >= poleX - 2 && p.x <= poleX + 8) {
       this.phase = 'flag-slide'
       this.clearInputs()
+      p.starTimer = 0
+      p.starCombo = 0
+      chiptune.setStarMode(false)
       p.x = poleX - p.w + 2
       p.vx = 0
       p.vy = 0
@@ -1197,7 +1266,18 @@ export class SuperWananEngine {
             bumpOffset = -Math.sin((b.timer / 0.14) * Math.PI) * 5
           }
         }
-        ctx.drawImage(sprite, c * TILE_SIZE, Math.round(r * TILE_SIZE + bumpOffset))
+        const drawTileX = c * TILE_SIZE
+        const drawTileY = Math.round(r * TILE_SIZE + bumpOffset)
+        ctx.drawImage(sprite, drawTileX, drawTileY)
+
+        // Subtle periodic secret sparkle on the hidden Starman brick (col 101)
+        if (tile === 'brick-star' && Math.floor(this.animClock * 4) % 5 === 0) {
+          ctx.fillStyle = '#FFFFFF'
+          ctx.fillRect(drawTileX + 2, drawTileY + 2, 2, 2)
+          ctx.fillStyle = '#2478FF'
+          ctx.fillRect(drawTileX + 4, drawTileY + 2, 1, 1)
+          ctx.fillRect(drawTileX + 2, drawTileY + 4, 1, 1)
+        }
       }
     }
 
@@ -1207,9 +1287,12 @@ export class SuperWananEngine {
     // 3. Checkpoint sign (ceremonial ribbon-cutting in front of Taipei Dome)
     this.drawCheckpointPost(ctx)
 
-    // 4. Items (Power-up Mushrooms & Popping Coins)
+    // 4. Items (Eyed Milk Carton, Invincibility KMT Emblem Star & Popping Coins)
+    const starIdx = Math.floor(this.animClock * 12) % this.sprites.items.stars.length
     for (const item of this.items) {
-      ctx.drawImage(this.sprites.items.mushroom, Math.round(item.x - 1), Math.round(item.y - 1))
+      const sprite =
+        item.kind === 'star' ? this.sprites.items.stars[starIdx] : this.sprites.items.mushroom
+      ctx.drawImage(sprite, Math.round(item.x - 1), Math.round(item.y - 1))
     }
 
     const coinIdx = Math.floor(this.animClock * 14) % this.sprites.items.coins.length
@@ -1264,6 +1347,7 @@ export class SuperWananEngine {
       case 'ground':
         return t.ground
       case 'brick':
+      case 'brick-star':
         return t.brick
       case 'question-coin':
       case 'question-powerup':
@@ -1567,6 +1651,14 @@ export class SuperWananEngine {
 
   private drawEnemies(ctx: CanvasRenderingContext2D): void {
     const eSprites = this.sprites.enemies
+    const drawFlipped = (frame: HTMLCanvasElement, ex: number, ey: number) => {
+      ctx.save()
+      ctx.translate(ex + frame.width / 2, ey + frame.height / 2)
+      ctx.scale(1, -1)
+      ctx.drawImage(frame, -frame.width / 2, -frame.height / 2)
+      ctx.restore()
+    }
+
     for (const enemy of this.enemies) {
       if (!enemy.active && enemy.alive) continue
       const ex = Math.round(enemy.x - 1)
@@ -1574,7 +1666,11 @@ export class SuperWananEngine {
 
       if (enemy.kind === 'goomba') {
         if (!enemy.alive) {
-          ctx.drawImage(eSprites.goombaSquish, ex, ey)
+          if (enemy.vy !== 0) {
+            drawFlipped(eSprites.goomba1, ex, ey)
+          } else {
+            ctx.drawImage(eSprites.goombaSquish, ex, ey)
+          }
         } else {
           const frame = Math.floor(enemy.animTime) % 2 === 0 ? eSprites.goomba1 : eSprites.goomba2
           ctx.drawImage(frame, ex, ey)
@@ -1590,16 +1686,14 @@ export class SuperWananEngine {
               ? eSprites.bluebird1L
               : eSprites.bluebird2L
         if (!enemy.alive) {
-          ctx.save()
-          ctx.translate(ex + frame.width / 2, ey + frame.height / 2)
-          ctx.scale(1, -1)
-          ctx.drawImage(frame, -frame.width / 2, -frame.height / 2)
-          ctx.restore()
+          drawFlipped(frame, ex, ey)
         } else {
           ctx.drawImage(frame, ex, ey - 2)
         }
       } else {
-        if (enemy.shellMode !== 'walking') {
+        if (!enemy.alive && enemy.vy !== 0) {
+          drawFlipped(eSprites.koopa1L, ex, ey)
+        } else if (enemy.shellMode !== 'walking') {
           ctx.drawImage(eSprites.koopaShell, ex, ey)
         } else {
           const step = Math.floor(enemy.animTime) % 2 === 0
@@ -1620,8 +1714,8 @@ export class SuperWananEngine {
   private drawPlayer(ctx: CanvasRenderingContext2D): void {
     const p = this.player
 
-    // Blink during post-hit invulnerability
-    if (p.invulnTimer > 0 && Math.floor(this.animClock * 18) % 2 === 0) {
+    // Blink during post-hit invulnerability (skipped when Starman active)
+    if (p.starTimer <= 0 && p.invulnTimer > 0 && Math.floor(this.animClock * 18) % 2 === 0) {
       return
     }
 
@@ -1658,6 +1752,38 @@ export class SuperWananEngine {
 
     const drawX = Math.round(p.x - (sprite.width - p.w) / 2)
     const drawY = Math.round(p.y + p.h - sprite.height)
+
+    // Starman invincibility aura & radiant orbiting sparkles (blue / white / gold / aqua)
+    if (p.starTimer > 0 && this.phase !== 'dying') {
+      const rate = p.starTimer > 2.5 ? 20 : 9
+      const palette = ['#2478FF', '#FFFFFF', '#FFE259', '#62EAD8']
+      const phase = Math.floor(this.animClock * rate) % palette.length
+      const auraColor = palette[phase]
+
+      // Pulsing pixel halo behind Wan-an
+      ctx.save()
+      ctx.globalAlpha = 0.45
+      ctx.fillStyle = auraColor
+      ctx.fillRect(drawX - 1, drawY + 1, sprite.width + 2, sprite.height - 2)
+      ctx.fillRect(drawX + 1, drawY - 1, sprite.width - 2, sprite.height + 2)
+      ctx.restore()
+
+      ctx.drawImage(sprite, drawX, drawY)
+
+      // Four crisp orbiting pixel sparkles
+      const cx = drawX + sprite.width / 2
+      const cy = drawY + sprite.height / 2
+      for (let i = 0; i < 4; i += 1) {
+        const ang = this.animClock * 9 + (i * Math.PI) / 2
+        const sx = Math.round(cx + Math.cos(ang) * 10)
+        const sy = Math.round(cy + Math.sin(ang) * (sprite.height * 0.48))
+        ctx.fillStyle = palette[(phase + i) % palette.length]
+        ctx.fillRect(sx - 1, sy, 3, 1)
+        ctx.fillRect(sx, sy - 1, 1, 3)
+      }
+      return
+    }
+
     ctx.drawImage(sprite, drawX, drawY)
   }
 
