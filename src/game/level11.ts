@@ -3,7 +3,7 @@ import type { EnemyKind, TileKind, VictoryDialogueLine } from './types'
 
 export const LEVEL_COLS = 222
 export const GROUND_ROW = 13 // rows 13 & 14 are ground
-export const CHECKPOINT_COL = 96
+export const CHECKPOINT_COL = 73
 export const FLAGPOLE_COL = 198
 export const JENSEN_COL = 204
 export const CASTLE_COL = 207
@@ -31,7 +31,7 @@ export const VICTORY_DIALOGUE: VictoryDialogueLine[] = [
   {
     speaker: 'wanan',
     name: '像素蔣萬安',
-    text: '仁勳兄久等了！沿路跑過 101、國父紀念館、中正紀念堂跟總統府，就是為了來輝達總部跟你擊掌！',
+    text: '仁勳兄久等了！沿路跑過 101、大巨蛋剪綵、國父紀念館、中正紀念堂跟總統府，就是為了來輝達總部跟你擊掌！',
   },
   {
     speaker: 'jensen',

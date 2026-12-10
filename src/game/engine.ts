@@ -81,6 +81,7 @@ export class SuperWananEngine {
   private cameraX = 0
   private animClock = 0
   private checkpointReached = false
+  private ribbonCutTime = -1
   private nextEntityId = 1
 
   // Flagpole & Jensen victory sequence state
@@ -229,6 +230,7 @@ export class SuperWananEngine {
     this.coins = 0
     this.lives = 3
     this.checkpointReached = false
+    this.ribbonCutTime = -1
     this.flagBonus = 0
     this.timeBonus = 0
     this.dialogueIndex = 0
@@ -242,6 +244,7 @@ export class SuperWananEngine {
     this.timeLeft = 400
     this.timeAccum = 0
     this.flagY = 54
+    this.ribbonCutTime = useCheckpoint ? 2 : -1
     this.items = []
     this.popCoins = []
     this.debris = []
@@ -375,10 +378,20 @@ export class SuperWananEngine {
     this.stepEnemies(dt)
     this.checkFlagpoleTrigger()
 
-    // Checkpoint trigger at classic World 1-1 midpoint
-    if (!this.checkpointReached && this.player.x >= colToX(CHECKPOINT_COL)) {
+    // Advance ceremonial ribbon-cutting animation after saving
+    if (this.ribbonCutTime >= 0) {
+      this.ribbonCutTime += dt
+    }
+
+    // Ceremonial ribbon-cutting checkpoint directly in front of Taipei Dome!
+    if (!this.checkpointReached && this.player.x + this.player.w >= colToX(CHECKPOINT_COL) + 4) {
       this.checkpointReached = true
-      this.spawnFloatingScore(this.player.x, this.player.y - 10, 'CHECKPOINT!', '#0052B4')
+      this.ribbonCutTime = 0
+      const cutX = colToX(CHECKPOINT_COL) + 6
+      const cutY = rowToY(GROUND_ROW) - 24
+      this.spawnConfettiBurst(cutX, cutY, 38)
+      this.spawnFloatingScore(cutX, cutY - 12, '剪綵存檔!', '#FFE259')
+      chiptune.playRibbonCut()
     }
 
     // Smooth camera following player forward (and gently allowing slight backtrack)
@@ -1164,11 +1177,15 @@ export class SuperWananEngine {
       ctx.fillRect(Math.round(cf.x), Math.round(cf.y), cf.size, cf.size)
     }
 
-    ctx.font = 'bold 7px "Press Start 2P", monospace'
     ctx.textAlign = 'center'
     for (const s of this.scores) {
+      const hasCjk = /[^\x20-\x7E]/.test(s.text)
+      ctx.font = hasCjk
+        ? '900 8px "Noto Sans TC", sans-serif'
+        : 'bold 7px "Press Start 2P", monospace'
       ctx.fillStyle = '#141722'
       ctx.fillText(s.text, Math.round(s.x + 7), Math.round(s.y + 1))
+      ctx.fillText(s.text, Math.round(s.x + 5), Math.round(s.y + 1))
       ctx.fillStyle = s.color === '#141722' ? '#FFFFFF' : (s.color ?? '#FFFFFF')
       ctx.fillText(s.text, Math.round(s.x + 6), Math.round(s.y))
     }
@@ -1208,15 +1225,143 @@ export class SuperWananEngine {
   }
 
   private drawCheckpointPost(ctx: CanvasRenderingContext2D): void {
-    const x = colToX(CHECKPOINT_COL) + 7
+    const centerX = colToX(CHECKPOINT_COL) + 6
+    const leftX = centerX - 18
+    const rightX = centerX + 18
     const baseY = rowToY(GROUND_ROW)
-    ctx.fillStyle = '#141722'
-    ctx.fillRect(x, baseY - 22, 2, 22)
-    ctx.fillStyle = this.checkpointReached ? '#76B900' : '#D0D7E2'
-    ctx.fillRect(x + 2, baseY - 21, 10, 7)
-    ctx.strokeStyle = '#141722'
-    ctx.lineWidth = 1
-    ctx.strokeRect(x + 2.5, baseY - 21.5, 10, 7)
+    const ballY = baseY - 24
+
+    // Helper: golden ceremonial stanchion stand
+    const drawStand = (sx: number) => {
+      // Weighted base pedestal
+      ctx.fillStyle = '#141722'
+      ctx.fillRect(sx - 5, baseY - 4, 10, 4)
+      ctx.fillStyle = '#F7B500'
+      ctx.fillRect(sx - 4, baseY - 3, 8, 2)
+      ctx.fillStyle = '#FFE866'
+      ctx.fillRect(sx - 3, baseY - 3, 4, 1)
+      // Golden vertical pole
+      ctx.fillStyle = '#141722'
+      ctx.fillRect(sx - 2, ballY, 4, baseY - ballY - 3)
+      ctx.fillStyle = '#F7B500'
+      ctx.fillRect(sx - 1, ballY, 2, baseY - ballY - 3)
+      ctx.fillStyle = '#FFE866'
+      ctx.fillRect(sx - 1, ballY, 1, baseY - ballY - 3)
+    }
+
+    // Helper: 8-bit red-and-gold ceremonial rosette pom-pom ball (剪綵彩球)
+    const drawPomPom = (bx: number, by: number) => {
+      // Dark outline cross/octagon
+      ctx.fillStyle = '#141722'
+      ctx.fillRect(bx - 5, by - 3, 10, 6)
+      ctx.fillRect(bx - 3, by - 5, 6, 10)
+      ctx.fillRect(bx - 4, by - 4, 8, 8)
+      // Crimson rosette body
+      ctx.fillStyle = '#E02838'
+      ctx.fillRect(bx - 4, by - 2, 8, 4)
+      ctx.fillRect(bx - 2, by - 4, 4, 8)
+      ctx.fillRect(bx - 3, by - 3, 6, 6)
+      // Dark bottom petal shading
+      ctx.fillStyle = '#9E1422'
+      ctx.fillRect(bx - 3, by + 2, 6, 1)
+      ctx.fillRect(bx - 2, by + 3, 4, 1)
+      // Bright top-left petal sheen
+      ctx.fillStyle = '#FF6B78'
+      ctx.fillRect(bx - 3, by - 3, 3, 2)
+      ctx.fillRect(bx - 2, by - 4, 2, 1)
+      // Golden center knot
+      ctx.fillStyle = '#F8C444'
+      ctx.fillRect(bx - 1, by - 1, 2, 2)
+    }
+
+    drawStand(leftX)
+    drawStand(rightX)
+
+    // Red connecting ribbon (intact before passing; splits & swings down on cut!)
+    if (!this.checkpointReached) {
+      const span = rightX - leftX - 8
+      for (let i = 0; i <= span; i += 1) {
+        const t = i / span
+        const sag = Math.round(Math.sin(t * Math.PI) * 3)
+        const rx = leftX + 4 + i
+        const ry = ballY + sag
+        ctx.fillStyle = '#141722'
+        ctx.fillRect(rx, ry - 1, 1, 4)
+        ctx.fillStyle = '#E02838'
+        ctx.fillRect(rx, ry, 1, 2)
+        if (i % 4 === 0) {
+          ctx.fillStyle = '#FF7884'
+          ctx.fillRect(rx, ry, 1, 1)
+        }
+      }
+    } else {
+      // Ribbon has been cut! Two halves swing downward and flutter gently
+      const dropProgress = Math.min(1, Math.max(0, this.ribbonCutTime / 0.32))
+      const halfLen = 14
+      const sway = Math.sin(this.animClock * 7) * 2 * dropProgress
+
+      // Left severed ribbon half swinging down from left pom-pom
+      for (let i = 1; i <= halfLen; i += 1) {
+        const frac = i / halfLen
+        const angle = dropProgress * (Math.PI * 0.44) + sway * 0.04 * frac
+        const rx = Math.round(leftX + 3 + Math.cos(angle) * i)
+        const ry = Math.round(ballY + 1 + Math.sin(angle) * i)
+        ctx.fillStyle = '#141722'
+        ctx.fillRect(rx - 1, ry - 1, 3, 3)
+        ctx.fillStyle = i % 4 === 0 ? '#FF7884' : '#E02838'
+        ctx.fillRect(rx, ry, 2, 2)
+      }
+
+      // Right severed ribbon half swinging down from right pom-pom
+      for (let i = 1; i <= halfLen; i += 1) {
+        const frac = i / halfLen
+        const angle = Math.PI - dropProgress * (Math.PI * 0.44) + sway * 0.04 * frac
+        const rx = Math.round(rightX - 3 + Math.cos(angle) * i)
+        const ry = Math.round(ballY + 1 + Math.sin(angle) * i)
+        ctx.fillStyle = '#141722'
+        ctx.fillRect(rx - 1, ry - 1, 3, 3)
+        ctx.fillStyle = i % 4 === 0 ? '#FF7884' : '#E02838'
+        ctx.fillRect(rx, ry, 2, 2)
+      }
+
+      // Brief golden pixel scissors & starburst flash right at the cut point (0..0.5s)!
+      if (this.ribbonCutTime >= 0 && this.ribbonCutTime < 0.5) {
+        const flashPhase = this.ribbonCutTime / 0.5
+        const fy = Math.round(ballY - 2 - flashPhase * 6)
+
+        // Crisp white/gold snip starburst rays
+        if (this.ribbonCutTime < 0.24) {
+          ctx.fillStyle = '#FFFFFF'
+          ctx.fillRect(centerX - 1, fy - 7, 2, 14)
+          ctx.fillRect(centerX - 7, fy - 1, 14, 2)
+          ctx.fillStyle = '#FFE259'
+          ctx.fillRect(centerX - 4, fy - 4, 2, 2)
+          ctx.fillRect(centerX + 2, fy - 4, 2, 2)
+          ctx.fillRect(centerX - 4, fy + 2, 2, 2)
+          ctx.fillRect(centerX + 2, fy + 2, 2, 2)
+        }
+
+        // 8-bit golden ceremonial scissors snapping shut!
+        const openSpread = this.ribbonCutTime < 0.14 ? 3 : 1
+        ctx.fillStyle = '#141722'
+        ctx.fillRect(centerX - 5, fy - openSpread - 1, 10, 2)
+        ctx.fillRect(centerX - 5, fy + openSpread - 1, 10, 2)
+        ctx.fillStyle = '#FFE259'
+        ctx.fillRect(centerX - 4, fy - openSpread, 8, 1)
+        ctx.fillRect(centerX - 4, fy + openSpread, 8, 1)
+        // Golden scissor handles (rings)
+        ctx.fillStyle = '#F7B500'
+        ctx.fillRect(centerX + 3, fy - openSpread - 2, 3, 3)
+        ctx.fillRect(centerX + 3, fy + openSpread - 1, 3, 3)
+        ctx.fillStyle = '#141722'
+        ctx.fillRect(centerX + 4, fy - openSpread - 1, 1, 1)
+        ctx.fillRect(centerX + 4, fy + openSpread, 1, 1)
+      }
+    }
+
+    // Draw the two pom-pom balls on top of the ribbon ends so they look tied cleanly!
+    drawPomPom(leftX, ballY)
+    drawPomPom(rightX, ballY)
   }
 
   private drawFlagpole(ctx: CanvasRenderingContext2D): void {

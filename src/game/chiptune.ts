@@ -368,6 +368,16 @@ class ChiptuneEngine {
     const jitter = (Math.random() - 0.5) * 40
     this.playTone(base + jitter, 0.032, 'square', 0.055)
   }
+
+  public playRibbonCut(): void {
+    // Crisp scissor snip + celebratory 4-note major ribbon-cutting chime!
+    this.playNoise(0.055, 0.14, 0)
+    const notes = [523.25, 659.25, 783.99, 1046.5]
+    notes.forEach((n, idx) => {
+      this.playTone(n, 0.11, 'square', 0.11, 0.04 + idx * 0.065)
+      this.playTone(n * 0.5, 0.11, 'triangle', 0.07, 0.04 + idx * 0.065)
+    })
+  }
 }
 
 export const chiptune = new ChiptuneEngine()

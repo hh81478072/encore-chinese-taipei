@@ -350,6 +350,189 @@ function buildTaipei101(): HTMLCanvasElement {
 }
 
 // ============================================================================
+// 2.5. 台北大巨蛋 (TAIPEI DOME) — 8-Bit NES Geometric Style (176 x 70)
+// ============================================================================
+
+function buildTaipeiDome(): HTMLCanvasElement {
+  const w = 176
+  const h = 70
+  const [c, ctx] = createCanvas(w, h)
+  const cx = 88
+
+  const outline = '#242B35'
+  const domeHi = '#EFF4F8'
+  const domeMid = '#CBD5E0'
+  const domeShade = '#98A6B5'
+  const domeRib = '#69788A'
+  const tealDark = '#294859'
+  const tealMid = '#4E8299'
+  const tealHi = '#84B9CD'
+  const concHi = '#E4E7EB'
+  const concMid = '#BFC6CE'
+  const concDark = '#7E8894'
+  const lobbyDark = '#2D3A47'
+  const lobbyGlass = '#58758A'
+  const navy = '#1E3C6B'
+  const gold = '#F4C438'
+
+  // 1. Broad oval titanium dome shell (stepped 8-bit silhouette matching reference!)
+  const domeOuter: Array<[number, number]> = [
+    [cx - 22, 6],
+    [cx + 22, 6],
+    [cx + 48, 10],
+    [cx + 68, 18],
+    [cx + 80, 29],
+    [cx + 84, 42],
+    [cx + 84, 60],
+    [cx - 84, 60],
+    [cx - 84, 42],
+    [cx - 80, 29],
+    [cx - 68, 18],
+    [cx - 48, 10],
+  ]
+  fillPixelPolygon(ctx, domeOuter, outline)
+
+  const domeInner: Array<[number, number]> = [
+    [cx - 21, 8],
+    [cx + 21, 8],
+    [cx + 46, 12],
+    [cx + 66, 20],
+    [cx + 78, 30],
+    [cx + 82, 42],
+    [cx + 82, 59],
+    [cx - 82, 59],
+    [cx - 82, 42],
+    [cx - 78, 30],
+    [cx - 66, 20],
+    [cx - 46, 12],
+  ]
+  fillPixelPolygon(ctx, domeInner, domeMid)
+
+  // Left-upper sunlit titanium highlight band
+  fillPixelPolygon(
+    ctx,
+    [
+      [cx - 20, 8],
+      [cx + 16, 8],
+      [cx + 10, 28],
+      [cx - 75, 29],
+      [cx - 65, 20],
+      [cx - 45, 12],
+    ],
+    domeHi,
+  )
+
+  // Right-side curved metallic shading
+  fillPixelPolygon(
+    ctx,
+    [
+      [cx + 34, 11],
+      [cx + 46, 12],
+      [cx + 66, 20],
+      [cx + 78, 30],
+      [cx + 82, 42],
+      [cx + 50, 42],
+      [cx + 44, 24],
+    ],
+    domeShade,
+  )
+
+  // Clean 8-bit horizontal roof seam arcs & radial structural ribs
+  px(ctx, cx - 54, 15, 108, 1, domeRib)
+  px(ctx, cx - 72, 24, 144, 1, domeRib)
+  drawPixelLine(ctx, cx - 18, 8, cx - 32, 32, domeRib, 1)
+  drawPixelLine(ctx, cx + 18, 8, cx + 32, 32, domeRib, 1)
+  drawPixelLine(ctx, cx - 42, 12, cx - 64, 34, domeRib, 1)
+  drawPixelLine(ctx, cx + 42, 12, cx + 64, 34, domeRib, 1)
+
+  // 2. Dual sweeping teal-blue glass curtain-wall ribbons wrapping the dome
+  // Upper ribbon
+  px(ctx, cx - 82, 33, 164, 6, outline)
+  px(ctx, cx - 81, 34, 162, 4, tealMid)
+  px(ctx, cx - 81, 34, 162, 1, tealHi)
+  // Raised center section of upper glass ribbon
+  px(ctx, cx - 26, 30, 52, 6, outline)
+  px(ctx, cx - 25, 31, 50, 4, tealMid)
+  px(ctx, cx - 25, 31, 50, 1, tealHi)
+
+  // Silver fascia belt separating the two glass ribbons
+  px(ctx, cx - 82, 39, 164, 6, outline)
+  px(ctx, cx - 81, 40, 162, 4, concHi)
+  px(ctx, cx - 81, 43, 162, 1, concDark)
+
+  // Central protruding silver signage fascia with iconic 6 navy/gold blocks
+  px(ctx, cx - 28, 36, 56, 9, outline)
+  px(ctx, cx - 27, 37, 54, 7, concHi)
+  px(ctx, cx - 27, 43, 54, 1, concMid)
+  for (let i = 0; i < 6; i += 1) {
+    const sx = cx - 15 + i * 5
+    px(ctx, sx, 39, 3, 3, navy)
+    if (i === 1 || i === 5) {
+      px(ctx, sx, 41, 3, 1, gold)
+    }
+  }
+
+  // Lower glass ribbon
+  px(ctx, cx - 82, 45, 164, 5, outline)
+  px(ctx, cx - 81, 46, 162, 3, tealMid)
+  px(ctx, cx - 81, 46, 162, 1, tealHi)
+
+  // Crisp vertical glass mullions across both teal ribbons
+  for (let mx = cx - 78; mx <= cx + 78; mx += 5) {
+    if (mx < cx - 28 || mx > cx + 28) {
+      px(ctx, mx, 34, 1, 4, tealDark)
+    } else {
+      px(ctx, mx, 31, 1, 4, tealDark)
+    }
+    px(ctx, mx, 46, 1, 3, tealDark)
+  }
+
+  // 3. Ground-level recessed entrance concourse & flanking colonnade
+  px(ctx, cx - 80, 50, 160, 13, outline)
+  px(ctx, cx - 79, 51, 158, 11, lobbyDark)
+
+  // Flanking concourse glass bays + bold white vertical pillars
+  for (let i = 0; i < 5; i += 1) {
+    const lx = cx - 76 + i * 10
+    const rx = cx + 30 + i * 10
+    px(ctx, lx + 3, 52, 6, 9, lobbyGlass)
+    px(ctx, lx, 51, 3, 11, concHi)
+    px(ctx, rx + 3, 52, 6, 9, lobbyGlass)
+    px(ctx, rx, 51, 3, 11, concHi)
+  }
+
+  // Central grand recessed entrance lobby + low flat canopy
+  px(ctx, cx - 28, 49, 56, 14, outline)
+  px(ctx, cx - 27, 50, 54, 12, lobbyDark)
+  px(ctx, cx - 24, 51, 48, 11, lobbyGlass)
+  // Entrance canopy awning
+  px(ctx, cx - 18, 53, 36, 4, outline)
+  px(ctx, cx - 17, 54, 34, 2, concHi)
+  // Entrance lobby columns & dark doorways
+  px(ctx, cx - 27, 50, 3, 12, concHi)
+  px(ctx, cx + 24, 50, 3, 12, concHi)
+  px(ctx, cx - 14, 57, 3, 5, concHi)
+  px(ctx, cx + 11, 57, 3, 5, concHi)
+  px(ctx, cx - 9, 57, 18, 5, lobbyDark)
+  px(ctx, cx - 1, 57, 2, 5, concMid)
+
+  // 4. Stepped concrete plaza podium & wide central entrance stairs
+  px(ctx, 4, 62, w - 8, 8, outline)
+  px(ctx, 5, 63, w - 10, 6, concMid)
+  px(ctx, 5, 63, w - 10, 2, concHi)
+  px(ctx, 5, 67, w - 10, 2, concDark)
+
+  // Central entrance steps
+  px(ctx, cx - 34, 62, 68, 8, outline)
+  px(ctx, cx - 33, 63, 66, 6, concMid)
+  px(ctx, cx - 31, 64, 62, 1, concHi)
+  px(ctx, cx - 32, 66, 64, 1, concHi)
+  px(ctx, cx - 33, 68, 66, 1, concDark)
+
+  return c
+}
+
+// ============================================================================
 // 3. 國父紀念館 (SUN YAT-SEN MEMORIAL HALL) — 8-Bit NES Geometric Style (164 x 72)
 // ============================================================================
 
@@ -1278,6 +1461,7 @@ function buildCloudSprite(wide: boolean): HTMLCanvasElement {
 export interface TaipeiBackdropBank {
   taipeiCityHall: HTMLCanvasElement
   taipei101: HTMLCanvasElement
+  taipeiDome: HTMLCanvasElement
   sunYatSenHall: HTMLCanvasElement
   cksMemorialHall: HTMLCanvasElement
   presidentialOffice: HTMLCanvasElement
@@ -1295,6 +1479,7 @@ export function getTaipeiBackdrop(): TaipeiBackdropBank {
   cachedBackdrop = {
     taipeiCityHall: buildTaipeiCityHall(),
     taipei101: buildTaipei101(),
+    taipeiDome: buildTaipeiDome(),
     sunYatSenHall: buildSunYatSenHall(),
     cksMemorialHall: buildCKSMemorialHall(),
     presidentialOffice: buildPresidentialOffice(),
@@ -1309,8 +1494,8 @@ export function getTaipeiBackdrop(): TaipeiBackdropBank {
 
 /**
  * Renders the pixel Taipei daytime sky, clouds, distant Yangmingshan ridge,
- * parallax Taipei urban skyline, and the 5 iconic Taipei landmarks along 1-1:
- * Start: 台北市政府 → 台北 101 → 國父紀念館 → 中正紀念堂 → 總統府
+ * parallax Taipei urban skyline, and the 6 iconic Taipei landmarks along 1-1:
+ * Start: 台北市政府 → 台北 101 → 台北大巨蛋 (剪綵存檔點) → 國父紀念館 → 中正紀念堂 → 總統府
  */
 export function drawTaipeiCityBackdrop(
   ctx: CanvasRenderingContext2D,
@@ -1361,15 +1546,16 @@ export function drawTaipeiCityBackdrop(
     ctx.drawImage(backdrop.midCity, Math.round(x), cityY)
   }
 
-  // 4. Five Iconic Taipei Landmarks in parallax 0.65 along the 1-1 route!
+  // 4. Six Iconic Taipei Landmarks in parallax 0.65 along the 1-1 route!
   //    screenX = worldLandmarkX - cameraX * 0.65
   const landmarkParallax = 0.65
   const landmarks: Array<{ sprite: HTMLCanvasElement; x: number; label: string }> = [
     { sprite: backdrop.taipeiCityHall, x: 22, label: '台北市政府' },
-    { sprite: backdrop.taipei101, x: 560, label: '台北101' },
-    { sprite: backdrop.sunYatSenHall, x: 960, label: '國父紀念館' },
-    { sprite: backdrop.cksMemorialHall, x: 1380, label: '中正紀念堂' },
-    { sprite: backdrop.presidentialOffice, x: 1795, label: '總統府' },
+    { sprite: backdrop.taipei101, x: 460, label: '台北101' },
+    { sprite: backdrop.taipeiDome, x: 722, label: '台北大巨蛋' },
+    { sprite: backdrop.sunYatSenHall, x: 1095, label: '國父紀念館' },
+    { sprite: backdrop.cksMemorialHall, x: 1455, label: '中正紀念堂' },
+    { sprite: backdrop.presidentialOffice, x: 1805, label: '總統府' },
   ]
 
   for (const lm of landmarks) {
