@@ -65,22 +65,17 @@ const WANAN_PALETTE: Palette = {
 }
 
 const JENSEN_PALETTE: Palette = {
-  K: '#14161F', // crisp dark outline
-  A: '#F1F5FA', // iconic silver-white hair bright
-  a: '#C9D3E0', // silver hair midtone
-  g: '#8F9CAE', // silver hair shadow
-  S: '#F7C49A', // warm skin
-  s: '#DC9F72', // skin shadow
-  F: '#181B24', // glasses dark frame
-  L: '#D7F3FF', // glasses lens tint
-  W: '#FFFFFF', // glasses sparkle / smile
-  J: '#1D202A', // iconic black leather jacket
-  j: '#3D4457', // leather sheen highlight
-  z: '#B8C4D4', // silver jacket zipper / snap
-  T: '#111218', // black crew tee
-  P: '#283142', // dark jeans
-  p: '#3D4B63', // jeans highlight
-  B: '#161820', // black sneakers
+  K: '#1B1A2F', // crisp dark navy-ink outline / glasses / black crew tee / soles
+  A: '#EAECEB', // bright silver-white hair highlight
+  a: '#C3C8CC', // mid silver-gray hair
+  g: '#7F8290', // slate-gray hair shadow & sideburn
+  E: '#585360', // charcoal eyebrows
+  S: '#FCCDA3', // warm peach skin
+  s: '#E59A7D', // soft peach shadow (ear, blush, mouth, neck)
+  W: '#F8F8F5', // crisp white glasses lenses
+  J: '#302E36', // iconic black leather jacket & dark jeans
+  j: '#666C7C', // leather jacket shoulder sheen & zipper stripes
+  L: '#D4D6DA', // bright silver-white sneaker toe
   V: '#76B900', // NVIDIA GPU green PCB
   v: '#B8FF2C', // glowing green AI core
   Y: '#F8C630', // gold GPU pins
@@ -386,69 +381,61 @@ const WANAN_SUPER_JUMP = [
 ]
 
 // ============================================================================
-// PIXEL JENSEN HUANG (20x28 — Silver Hair, Glasses, Black Leather Jacket + GPU!)
+// PIXEL JENSEN HUANG (16x24 — Redrawn faithfully from reference + GPU celebrate!)
 // ============================================================================
 
 const JENSEN_IDLE = [
-  '.....KKKKKKKKKK.....',
-  '....KAAaaAAAAaaK....',
-  '...KAAAAaaAAAAaaK...',
-  '...KAaaAAAAAAaaAK...',
-  '...KagSSSSSSSSgaK...',
-  '...KagSSSSSSSSgaK...',
-  '..KSKFFFFKKFFFFKSK..',
-  '..KSKFWLFKKFWLFKSK..',
-  '..KSSFFFFSSFFFFSSK..',
-  '...KSSSSSSSSSSSSK...',
-  '...KsSSKWWWWKSSsK...',
-  '....KssSSSSSSssK....',
-  '.....KKKTTTTKKK.....',
-  '...KKJJJzTTzJJJKK...',
-  '..KjjJJJzTTzJJJjjK..',
-  '..KJJJJJzTTzJJJJJK..',
-  '..KJJJJJzTTzJJJKK...',
-  '..KJjJJJzTTzJJKSK...',
-  '..KJSKJJzTTzJJSSK...',
-  '..KSSKJJJJJJJKKKK...',
-  '...KKKPPPPPPPPK.....',
-  '.....KPPPppPPPK.....',
-  '.....KPPPKKPPPK.....',
-  '.....KPPPKKPPPK.....',
-  '.....KPPPKKPPPK.....',
-  '....KBBBBKKBBBBK....',
-  '....KBBBBKKBBBBK....',
-  '....KKKKKKKKKKKK....',
+  '................',
+  '................',
+  '.....KKKKKK.....',
+  '....KaaAaaaK....',
+  '...KAaAggggaK...',
+  '..KaaAgsSSSgAK..',
+  '..KgagSSSSSSgK..',
+  '..KggsEEESEEgK..',
+  '..KKKKWKWKKWK...',
+  '..KSgSWKWSKWK...',
+  '..KsSSsSSSSSK...',
+  '...KsSSsssSSK...',
+  '....KsSSSSSK....',
+  '....KKKsssKK....',
+  '...KjKJKKKJKK...',
+  '..KjJJKKKKKJjK..',
+  '..KJKJjKKKjKJK..',
+  '..KJKJjKKKjKJK..',
+  '..KSKJjKKKjKSK..',
+  '...KKKKJJJKKK...',
+  '....KJJKKJJK....',
+  '....KJK..KJK....',
+  '...KLjK..KjLK...',
+  '...KKKK..KKKK...',
 ]
 
 const JENSEN_CELEBRATE = [
-  '.............KKKKKK.',
-  '.............KVVVVKY',
-  '.....KKKKKKKKKVvvVKY',
-  '....KAAaaAAAAKVvvVKY',
-  '...KAAAAaaAAAKVVVVKY',
-  '...KAaaAAAAAAKKKKKK.',
-  '...KagSSSSSSSSgaKSK.',
-  '...KagSSSSSSSSgaSSK.',
-  '..KSKFFFFKKFFFFKJSK.',
-  '..KSKFWLFKKFWLFKJJK.',
-  '..KSSFFFFSSFFFFSJJK.',
-  '...KSSSSSSSSSSSSJJK.',
-  '...KsSSKWWWWKSSsJJK.',
-  '....KssSSSSSSssKjjK.',
-  '....KKKKTTTTKKKJJK..',
-  '..KKjjJJzTTzJJJJJK..',
-  '.KSSKJJJzTTzJJJJJK..',
-  '.KSKKJJJzTTzJJJKK...',
-  '..KK.KJJzTTzJJJK....',
-  '.....KJJJJJJJJJK....',
-  '.....KPPPPPPPPPK....',
-  '.....KPPPppPPPK.....',
-  '.....KPPPKKPPPK.....',
-  '.....KPPPKKPPPK.....',
-  '.....KPPPKKPPPK.....',
-  '....KBBBBKKBBBBK....',
-  '....KBBBBKKBBBBK....',
-  '....KKKKKKKKKKKK....',
+  '..........KKKKKK',
+  '..........KVVVVY',
+  '.....KKKKKKVvvVY',
+  '....KaaAaaKVVVVY',
+  '...KAaAgggKKKKKK',
+  '..KaaAgsSSSgKSK.',
+  '..KgagSSSSSSKSK.',
+  '..KggsEEESEEgJK.',
+  '..KKKKWKWKKWKJK.',
+  '..KSgSWKWSKWKJK.',
+  '..KsSSsSSSSSKjK.',
+  '...KsSSsssSSKJK.',
+  '....KsSSSSSKJJK.',
+  '....KKKsssKKJJK.',
+  '...KjKJKKKJKKK..',
+  '..KjJJKKKKKJK...',
+  '..KJKJjKKKjK....',
+  '..KJKJjKKKjK....',
+  '..KSKJjKKKjK....',
+  '...KKKKJJJKK....',
+  '....KJJKKJJK....',
+  '....KJK..KJK....',
+  '...KLjK..KjLK...',
+  '...KKKK..KKKK...',
 ]
 
 // ============================================================================
@@ -456,25 +443,25 @@ const JENSEN_CELEBRATE = [
 // ============================================================================
 
 const PORTRAIT_JENSEN = [
-  '....KKKKKKKKKKKK....',
-  '...KAAaaAAAAaaAAK...',
-  '..KAAAAaaAAAAaaAAK..',
-  '..KAaaAAAAAAAAaaAK..',
-  '..KagSSSSSSSSSSgaK..',
-  '..KagSSSSSSSSSSgaK..',
-  '.KSKFFFFFKKFFFFFKSK.',
-  '.KSKFWLLFKKFWLLFKSK.',
-  '.KSKFFFFFKKFFFFFKSK.',
-  '..KSSSSSSSSSSSSSSK..',
-  '..KsSSSSSSSSSSSSsK..',
-  '..KsSSKWWWWWWKSSsK..',
-  '...KssSSWWWWSSssK...',
-  '....KssSSSSSSssK....',
-  '..KKJJJJzTTzJJJJKK..',
-  '.KjjJJJJzTTzJJJJjjK.',
-  '.KJJJJJJzTTzJJJJJJK.',
-  '.KJJJJJJzTTzJJJJJJK.',
-  '.KJJJJJJzTTzJJJJJJK.',
+  '.....KKKKKKKKKK.....',
+  '....KaaaAAaaaaaK....',
+  '...KAAaaAAggggaaK...',
+  '..KaaaAAgSSSSSSgAK..',
+  '..KggaaagSSSSSSggK..',
+  '..KggggsEEESSEEggK..',
+  '..KKKKKKWKWKKKWWK...',
+  '..KSggSSWKWSSKWWK...',
+  '..KSggSSWKWSSKWWK...',
+  '..KsSSsSSSSSSSSSK...',
+  '...KsSSSSSSSSSSSK...',
+  '...KsSSSSssssSSSK...',
+  '....KsSSSSSSSSSK....',
+  '.....KKKsssssKK.....',
+  '...KjjKJJKKKKJJK....',
+  '..KjjJJJKKKKKKJjjK..',
+  '.KJJJKJJjKKKKjKJJJK.',
+  '.KJJJKJJjKKKKjKJJJK.',
+  '.KJJJKJJjKKKKjKJJJK.',
   '.KKKKKKKKKKKKKKKKKK.',
 ]
 
