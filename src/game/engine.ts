@@ -31,6 +31,7 @@ import type {
   PlayerState,
   PopCoin,
   PowerUpItem,
+  Projectile,
   TileKind,
 } from './types'
 
@@ -67,6 +68,7 @@ export class SuperWananEngine {
   private player!: PlayerState
   private enemies: EnemyState[] = []
   private items: PowerUpItem[] = []
+  private projectiles: Projectile[] = []
   private popCoins: PopCoin[] = []
   private debris: BrickDebris[] = []
   private scores: FloatingScore[] = []
@@ -99,6 +101,7 @@ export class SuperWananEngine {
     jump: false,
     jumpJustPressed: false,
     sprint: false,
+    fireJustPressed: false,
   }
 
   private rafId: number | null = null
@@ -166,10 +169,19 @@ export class SuperWananEngine {
     chiptune.stopBgm()
   }
 
-  public setKeyInput(key: 'left' | 'right' | 'jump' | 'sprint', pressed: boolean): void {
+  public setKeyInput(key: 'left' | 'right' | 'jump' | 'sprint' | 'fire', pressed: boolean): void {
     if (pressed && this.phase !== 'playing') return
+    if (key === 'fire') {
+      if (pressed) {
+        this.input.fireJustPressed = true
+      }
+      return
+    }
     if (key === 'jump' && pressed && !this.input.jump) {
       this.input.jumpJustPressed = true
+    }
+    if (key === 'sprint' && pressed && !this.input.sprint) {
+      this.input.fireJustPressed = true
     }
     this.input[key] = pressed
   }
@@ -180,6 +192,7 @@ export class SuperWananEngine {
     this.input.jump = false
     this.input.jumpJustPressed = false
     this.input.sprint = false
+    this.input.fireJustPressed = false
   }
 
   public startGame(): void {
@@ -248,6 +261,7 @@ export class SuperWananEngine {
     this.flagY = 54
     this.ribbonCutTime = useCheckpoint ? 2 : -1
     this.items = []
+    this.projectiles = []
     this.popCoins = []
     this.debris = []
     this.scores = []
@@ -272,6 +286,7 @@ export class SuperWananEngine {
       invulnTimer: 0,
       starTimer: 0,
       starCombo: 0,
+      shootTimer: 0,
       coyoteTimer: 0,
       jumpBufferTimer: 0,
       jumpHeld: false,
@@ -338,6 +353,7 @@ export class SuperWananEngine {
 
     if (this.phase === 'title' || this.phase === 'paused' || this.phase === 'gameover') {
       this.input.jumpJustPressed = false
+      this.input.fireJustPressed = false
       return
     }
 
@@ -346,18 +362,21 @@ export class SuperWananEngine {
     if (this.phase === 'dying') {
       this.stepDying(dt)
       this.input.jumpJustPressed = false
+      this.input.fireJustPressed = false
       return
     }
 
     if (this.phase === 'flag-slide') {
       this.stepFlagSlide(dt)
       this.input.jumpJustPressed = false
+      this.input.fireJustPressed = false
       return
     }
 
     if (this.phase === 'walk-to-jensen') {
       this.stepWalkToJensen(dt)
       this.input.jumpJustPressed = false
+      this.input.fireJustPressed = false
       return
     }
 
@@ -368,6 +387,7 @@ export class SuperWananEngine {
         this.spawnConfettiBurst(colToX(JENSEN_COL) + 10, rowToY(GROUND_ROW) - 42, 16)
       }
       this.input.jumpJustPressed = false
+      this.input.fireJustPressed = false
       return
     }
 
@@ -384,6 +404,7 @@ export class SuperWananEngine {
 
     this.stepPlayer(dt)
     this.stepItems(dt)
+    this.stepProjectiles(dt)
     this.stepEnemies(dt)
     this.checkFlagpoleTrigger()
 
@@ -413,6 +434,7 @@ export class SuperWananEngine {
     }
 
     this.input.jumpJustPressed = false
+    this.input.fireJustPressed = false
   }
 
   private stepPlayer(dt: number): void {
@@ -422,12 +444,33 @@ export class SuperWananEngine {
       p.invulnTimer = Math.max(0, p.invulnTimer - dt)
     }
 
+    if (p.shootTimer > 0) {
+      p.shootTimer = Math.max(0, p.shootTimer - dt)
+    }
+
     if (p.starTimer > 0) {
       p.starTimer = Math.max(0, p.starTimer - dt)
       if (p.starTimer === 0) {
         p.starCombo = 0
         chiptune.setStarMode(false)
       }
+    }
+
+    // White-hair Grass Power: shoot bouncing blueberries! (Max 2 on screen, authentic SMB limit)
+    if (p.form === 'fire' && this.input.fireJustPressed && this.projectiles.length < 2) {
+      this.projectiles.push({
+        id: this.nextEntityId++,
+        x: p.facing >= 0 ? p.x + p.w - 1 : p.x - 7,
+        y: p.y + 8,
+        vx: p.facing * 228,
+        vy: 85,
+        w: 8,
+        h: 8,
+        life: 2.6,
+        animTime: 0,
+      })
+      p.shootTimer = 0.14
+      chiptune.playFireball()
     }
 
     // Horizontal movement
@@ -478,7 +521,7 @@ export class SuperWananEngine {
       p.coyoteTimer = 0
       p.jumpBufferTimer = 0
       p.jumpHeld = true
-      chiptune.playJump(p.form === 'super')
+      chiptune.playJump(p.form !== 'small')
     }
 
     if (!this.input.jump) {
@@ -653,7 +696,11 @@ export class SuperWananEngine {
     if (tile === 'question-powerup') {
       this.setTile(col, row, 'used')
       this.addBump(col, row)
-      this.spawnMushroom(col, row)
+      if (this.player.form === 'small') {
+        this.spawnMushroom(col, row)
+      } else {
+        this.spawnFlower(col, row)
+      }
       chiptune.playPowerUpAppear()
       return
     }
@@ -667,7 +714,7 @@ export class SuperWananEngine {
     }
 
     if (tile === 'brick') {
-      if (this.player.form === 'super') {
+      if (this.player.form !== 'small') {
         this.setTile(col, row, 'empty')
         this.score += 50
         chiptune.playBrickBreak()
@@ -717,6 +764,22 @@ export class SuperWananEngine {
     })
   }
 
+  private spawnFlower(col: number, row: number): void {
+    this.items.push({
+      id: this.nextEntityId++,
+      kind: 'flower',
+      x: col * TILE_SIZE + 1,
+      y: row * TILE_SIZE,
+      vx: 0,
+      vy: 0,
+      w: 14,
+      h: 14,
+      emergeStartY: row * TILE_SIZE,
+      emerging: true,
+      collected: false,
+    })
+  }
+
   private spawnStar(col: number, row: number): void {
     this.items.push({
       id: this.nextEntityId++,
@@ -747,7 +810,7 @@ export class SuperWananEngine {
             item.vy = -195
           }
         }
-      } else {
+      } else if (item.kind !== 'flower') {
         item.vy = Math.min(MAX_FALL_SPEED, item.vy + GRAVITY_FALL * dt)
         const prevVx = item.vx
         item.x += item.vx * dt
@@ -771,6 +834,22 @@ export class SuperWananEngine {
           chiptune.setStarMode(true)
           this.spawnFloatingScore(p.x, p.y - 10, '無敵!', '#FFE259')
           this.spawnConfettiBurst(p.x + p.w / 2, p.y + p.h / 2, 18)
+        } else if (item.kind === 'flower') {
+          if (p.form === 'small') {
+            const prevBottom = p.y + p.h
+            p.h = SUPER_H
+            p.w = SUPER_W
+            p.y = prevBottom - p.h
+          }
+          p.form = 'fire'
+          this.spawnFloatingScore(p.x, p.y - 10, '藍莓射擊!', '#8FA0FF')
+          this.spawnBerrySplash(p.x + p.w / 2, p.y + p.h / 2, 18, [
+            '#FFFFFF',
+            '#32B848',
+            '#3B46C4',
+            '#8FA0FF',
+          ])
+          this.pushHud()
         } else if (p.form === 'small') {
           const prevBottom = p.y + p.h
           p.form = 'super'
@@ -778,6 +857,7 @@ export class SuperWananEngine {
           p.w = SUPER_W
           p.y = prevBottom - p.h
           this.spawnFloatingScore(p.x, p.y - 10, 'SUPER!', '#0052B4')
+          this.pushHud()
         } else {
           this.spawnFloatingScore(p.x, p.y - 10, '1000', '#F5B82E')
         }
@@ -785,6 +865,63 @@ export class SuperWananEngine {
     }
 
     this.items = this.items.filter((i) => !i.collected && i.y < VIEW_HEIGHT + 40)
+  }
+
+  private stepProjectiles(dt: number): void {
+    const aliveList: Projectile[] = []
+
+    for (const proj of this.projectiles) {
+      proj.life -= dt
+      proj.animTime += dt * 16
+      if (proj.life <= 0) continue
+
+      proj.vy = Math.min(MAX_FALL_SPEED, proj.vy + 880 * dt)
+      proj.x += proj.vx * dt
+      if (this.resolveHorizontalTiles(proj)) {
+        this.spawnBerrySplash(proj.x + 4, proj.y + 4, 8)
+        chiptune.playBlueberryPop()
+        continue
+      }
+
+      proj.y += proj.vy * dt
+      if (this.resolveSimpleVerticalTiles(proj)) {
+        // Classic bouncing SMB fireball arc!
+        proj.vy = -175
+      }
+
+      // Splash into orange-white pit water or off-screen cleanup
+      if (proj.y + proj.h > rowToY(GROUND_ROW) + 12) {
+        this.spawnWaterSplash(proj.x + 4, rowToY(GROUND_ROW) + 6, 6)
+        continue
+      }
+      if (proj.x < this.cameraX - 24 || proj.x > this.cameraX + this.viewWidth + 24) {
+        continue
+      }
+
+      // Check collision with any active enemy!
+      let hitEnemy = false
+      for (const enemy of this.enemies) {
+        if (!enemy.alive || !enemy.active) continue
+        if (this.overlaps(proj, enemy)) {
+          hitEnemy = true
+          enemy.alive = false
+          enemy.squishTimer = 0.65
+          enemy.vy = -165
+          enemy.vx = Math.sign(proj.vx) * 76
+          this.score += 200
+          chiptune.playShellKick()
+          this.spawnBerrySplash(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, 12)
+          this.spawnFloatingScore(enemy.x, enemy.y - 6, '200', '#8FA0FF')
+          break
+        }
+      }
+
+      if (!hitEnemy) {
+        aliveList.push(proj)
+      }
+    }
+
+    this.projectiles = aliveList
   }
 
   private stepEnemies(dt: number): void {
@@ -950,7 +1087,13 @@ export class SuperWananEngine {
 
   private damagePlayer(): void {
     const p = this.player
-    if (p.form === 'super') {
+    if (p.form === 'fire') {
+      p.form = 'super'
+      p.invulnTimer = 1.6
+      chiptune.playShrink()
+      this.spawnFloatingScore(p.x, p.y - 8, 'OUCH!', '#E02838')
+      this.pushHud()
+    } else if (p.form === 'super') {
       const bottom = p.y + p.h
       p.form = 'small'
       p.h = SMALL_H
@@ -1193,6 +1336,28 @@ export class SuperWananEngine {
     }
   }
 
+  private spawnBerrySplash(
+    x: number,
+    y: number,
+    count: number,
+    colors: string[] = ['#3B46C4', '#8FA0FF', '#6238B8', '#1E2373'],
+  ): void {
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / Math.max(1, count) + (Math.random() - 0.5) * 0.4
+      const speed = 42 + Math.random() * 78
+      this.confetti.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 35,
+        size: Math.random() > 0.5 ? 3 : 2,
+        color: colors[i % colors.length],
+        life: 0.36 + Math.random() * 0.25,
+        maxLife: 0.65,
+      })
+    }
+  }
+
   private updateEffects(dt: number): void {
     for (const b of this.bumps) {
       b.timer -= dt
@@ -1287,11 +1452,16 @@ export class SuperWananEngine {
     // 3. Checkpoint sign (ceremonial ribbon-cutting in front of Taipei Dome)
     this.drawCheckpointPost(ctx)
 
-    // 4. Items (Eyed Milk Carton, Invincibility KMT Emblem Star & Popping Coins)
+    // 4. Items (Eyed Milk Carton, Swaying Grass, Invincibility KMT Emblem Star & Popping Coins)
     const starIdx = Math.floor(this.animClock * 12) % this.sprites.items.stars.length
+    const flowerIdx = Math.floor(this.animClock * 5) % this.sprites.items.flowers.length
     for (const item of this.items) {
       const sprite =
-        item.kind === 'star' ? this.sprites.items.stars[starIdx] : this.sprites.items.mushroom
+        item.kind === 'star'
+          ? this.sprites.items.stars[starIdx]
+          : item.kind === 'flower'
+            ? this.sprites.items.flowers[flowerIdx]
+            : this.sprites.items.mushroom
       ctx.drawImage(sprite, Math.round(item.x - 1), Math.round(item.y - 1))
     }
 
@@ -1308,6 +1478,12 @@ export class SuperWananEngine {
 
     // 7. Player (Pixel Chiang Wan-an)
     this.drawPlayer(ctx)
+
+    // 7.5 Bouncing Blueberry Projectiles (藍莓子彈)
+    for (const proj of this.projectiles) {
+      const bIdx = Math.floor(proj.animTime) % this.sprites.items.blueberries.length
+      ctx.drawImage(this.sprites.items.blueberries[bIdx], Math.round(proj.x), Math.round(proj.y))
+    }
 
     // 8. Brick debris, floating scores, victory pixel confetti
     for (const d of this.debris) {
@@ -1722,6 +1898,19 @@ export class SuperWananEngine {
     let sprite: HTMLCanvasElement
     if (this.phase === 'dying') {
       sprite = this.sprites.wananSmall.hurt
+    } else if (p.form === 'fire') {
+      const s = this.sprites.wananFire
+      const right = p.facing >= 0
+      if (p.shootTimer > 0) {
+        sprite = right ? s.shootR : s.shootL
+      } else if (!p.onGround || this.phase === 'flag-slide') {
+        sprite = right ? s.jumpR : s.jumpL
+      } else if (Math.abs(p.vx) > 8) {
+        const walking = Math.floor(p.walkAnimTime) % 2 === 0
+        sprite = right ? (walking ? s.walk1R : s.idleR) : walking ? s.walk1L : s.idleL
+      } else {
+        sprite = right ? s.idleR : s.idleL
+      }
     } else if (p.form === 'super') {
       const s = this.sprites.wananSuper
       const right = p.facing >= 0

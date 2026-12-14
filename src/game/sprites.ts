@@ -64,6 +64,25 @@ const WANAN_PALETTE: Palette = {
   C: '#3B5B9A', // super form suit trim
 }
 
+const WANAN_FIRE_PALETTE: Palette = {
+  K: '#1C1E30', // crisp dark navy-ink outline / eyes / soles
+  H: '#F4F7FC', // snow-white hair (and matching white sneakers!)
+  h: '#C7D3E6', // icy-silver side-part hair shading
+  S: '#FACEA4', // warm peach skin
+  s: '#E49D7F', // soft peach shading (ear, neck, mouth)
+  E: '#1C1E30', // dark eye
+  W: '#FFFFFF', // crisp white shirt collar
+  w: '#D8E2F0', // shirt collar shadow
+  N: '#D62839', // vivid Fire-Mario crimson suit
+  n: '#F25060', // suit highlight
+  d: '#8E1725', // dark suit shadow
+  R: '#2D5BE3', // blueberry-cobalt tie
+  r: '#6E95FF', // tie highlight
+  G: '#FFE042', // golden lapel pin
+  B: '#F4F7FC', // white sneaker top
+  C: '#FF7C88', // bright crimson lapel trim
+}
+
 const JENSEN_PALETTE: Palette = {
   K: '#1B1A2F', // crisp dark navy-ink outline / glasses / black crew tee / soles
   A: '#EAECEB', // bright silver-white hair highlight
@@ -127,6 +146,10 @@ const ENEMY_PALETTE: Palette = {
   M: '#F8D878', // coin gold
   m: '#FFF4A8', // coin shine
   o: '#C87810', // coin shadow
+  I: '#3B46C4', // blueberry vivid indigo body
+  i: '#8FA0FF', // blueberry bright periwinkle highlight
+  v: '#1E2373', // blueberry deep shadow
+  t: '#6238B8', // blueberry violet crown calyx
 }
 
 // ============================================================================
@@ -378,6 +401,37 @@ const WANAN_SUPER_JUMP = [
   '................',
   '................',
   '................',
+]
+
+const WANAN_SUPER_SHOOT = [
+  '.....KKKKKKK....',
+  '....KHHHHHHhK...',
+  '...KHKHHHHhHhK..',
+  '..KHHHKKKKKHHK..',
+  '..KHHHSSSSSKHK..',
+  '..KHHsSSSSSSK...',
+  '..KKKSSKSSKSK...',
+  '..KSKSSKSSKSK...',
+  '..KsSSSSSSSSK...',
+  '...KsSSSssSSK...',
+  '....KsSSSSSK....',
+  '....KKssssKK....',
+  '...KNNNWRWNNK...',
+  '..KNNNNwRwNNNK..',
+  '..KNCNNNRNGCKKK.',
+  '..KNKNNNRNNNNSSK',
+  '..KNKNNNRNNNKKK.',
+  '..KNKNNNKNNK....',
+  '..KNKNNNKNNK....',
+  '..KSKNNNKNNK....',
+  '..KSKNNNKNNK....',
+  '...KKKKKNKKKK...',
+  '....KNNKKNNK....',
+  '....KNNKKNNK....',
+  '....KNK..KNK....',
+  '...KHHK..KHHK...',
+  '...KHHK..KHHK...',
+  '...KKKK..KKKK...',
 ]
 
 // ============================================================================
@@ -905,6 +959,70 @@ const POWERUP_STAR_FRAMES = [
   ],
 ]
 
+// 小草 (Fire Flower Replacement — Swaying Vibrant Green Grass Sprout with Cute Eyes, 16x16)
+const POWERUP_FLOWER_FRAMES = [
+  [
+    '.......KK.......',
+    '......KggK......',
+    '.....KgGGK......',
+    '..KK.KgGGK..KK..',
+    '.KggKKgGGK.KggK.',
+    '.KGGgKgGGKKGGgK.',
+    '..KGGKgGGKGGGK..',
+    '..KGGKgGGKGGK...',
+    '...KGKgGGKGGK...',
+    '...KGGGGGGGGK...',
+    '..KGGKWGGKWGGK..',
+    '..KGGKWGGKWGGK..',
+    '..KffGGGGGGffK..',
+    '...KffGGGGffK...',
+    '....KffffffK....',
+    '....KKKKKKKK....',
+  ],
+  [
+    '.......KK.......',
+    '......KggK......',
+    '......KGGgK.....',
+    '..KK..KGGgK.KK..',
+    '.KggK.KGGgKKggK.',
+    '.KgGGKKGGgKgGGK.',
+    '..KGGGKGGgKGGK..',
+    '...KGGKGGgKGGK..',
+    '...KGGKGGgKGK...',
+    '...KGGGGGGGGK...',
+    '..KGGKWGGKWGGK..',
+    '..KGGKWGGKWGGK..',
+    '..KffGGGGGGffK..',
+    '...KffGGGGffK...',
+    '....KffffffK....',
+    '....KKKKKKKK....',
+  ],
+]
+
+// 藍莓子彈 (Blueberry Projectile — Bouncing 8x8 Indigo Berry with Crown Calyx)
+const BLUEBERRY_FRAMES = [
+  [
+    '..KttK..',
+    '.KKIIKK.',
+    'KiiIIIIK',
+    'KiIIIIIK',
+    'KIIIIIvK',
+    'KIIIIvvK',
+    '.KvvvvK.',
+    '..KKKK..',
+  ],
+  [
+    '..KttK..',
+    '.KKIIKK.',
+    'KIIIIiiK',
+    'KIIIIIiK',
+    'KvIIIIIK',
+    'KvvIIIIK',
+    '.KvvvvK.',
+    '..KKKK..',
+  ],
+]
+
 const COIN_FRAMES = [
   [
     '.....KKKKKK.....',
@@ -978,6 +1096,16 @@ export interface SpriteBank {
     jumpR: HTMLCanvasElement
     jumpL: HTMLCanvasElement
   }
+  wananFire: {
+    idleR: HTMLCanvasElement
+    idleL: HTMLCanvasElement
+    walk1R: HTMLCanvasElement
+    walk1L: HTMLCanvasElement
+    jumpR: HTMLCanvasElement
+    jumpL: HTMLCanvasElement
+    shootR: HTMLCanvasElement
+    shootL: HTMLCanvasElement
+  }
   jensen: {
     idle: HTMLCanvasElement
     celebrate: HTMLCanvasElement
@@ -1016,7 +1144,9 @@ export interface SpriteBank {
   }
   items: {
     mushroom: HTMLCanvasElement
+    flowers: HTMLCanvasElement[]
     stars: HTMLCanvasElement[]
+    blueberries: HTMLCanvasElement[]
     coins: HTMLCanvasElement[]
   }
 }
@@ -1036,6 +1166,11 @@ export function getSpriteBank(): SpriteBank {
   const wbIdle = renderMatrix(WANAN_SUPER_IDLE, WANAN_PALETTE)
   const wbWalk1 = renderMatrix(WANAN_SUPER_WALK1, WANAN_PALETTE)
   const wbJump = renderMatrix(WANAN_SUPER_JUMP, WANAN_PALETTE)
+
+  const wfIdle = renderMatrix(WANAN_SUPER_IDLE, WANAN_FIRE_PALETTE)
+  const wfWalk1 = renderMatrix(WANAN_SUPER_WALK1, WANAN_FIRE_PALETTE)
+  const wfJump = renderMatrix(WANAN_SUPER_JUMP, WANAN_FIRE_PALETTE)
+  const wfShoot = renderMatrix(WANAN_SUPER_SHOOT, WANAN_FIRE_PALETTE)
 
   const jIdle = renderMatrix(JENSEN_IDLE, JENSEN_PALETTE)
   const jCeleb = renderMatrix(JENSEN_CELEBRATE, JENSEN_PALETTE)
@@ -1066,6 +1201,16 @@ export function getSpriteBank(): SpriteBank {
       walk1L: flipCanvasX(wbWalk1),
       jumpR: wbJump,
       jumpL: flipCanvasX(wbJump),
+    },
+    wananFire: {
+      idleR: wfIdle,
+      idleL: flipCanvasX(wfIdle),
+      walk1R: wfWalk1,
+      walk1L: flipCanvasX(wfWalk1),
+      jumpR: wfJump,
+      jumpL: flipCanvasX(wfJump),
+      shootR: wfShoot,
+      shootL: flipCanvasX(wfShoot),
     },
     jensen: {
       idle: jIdle,
@@ -1105,7 +1250,9 @@ export function getSpriteBank(): SpriteBank {
     },
     items: {
       mushroom: renderMatrix(POWERUP_MUSHROOM, ENEMY_PALETTE),
+      flowers: POWERUP_FLOWER_FRAMES.map((m) => renderMatrix(m, ENEMY_PALETTE)),
       stars: POWERUP_STAR_FRAMES.map((m) => renderMatrix(m, ENEMY_PALETTE)),
+      blueberries: BLUEBERRY_FRAMES.map((m) => renderMatrix(m, ENEMY_PALETTE)),
       coins: COIN_FRAMES.map((m) => renderMatrix(m, ENEMY_PALETTE)),
     },
   }

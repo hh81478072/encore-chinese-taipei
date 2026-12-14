@@ -431,6 +431,16 @@ class ChiptuneEngine {
       this.playTone(n * 0.5, 0.11, 'triangle', 0.07, 0.04 + idx * 0.065)
     })
   }
+
+  public playFireball(): void {
+    // Snappy classic NES fireball/blueberry shoot chirp
+    this.playTone(680, 0.075, 'square', 0.09, 0, 240)
+    this.playTone(960, 0.045, 'triangle', 0.07, 0.015, 420)
+  }
+
+  public playBlueberryPop(): void {
+    this.playTone(220, 0.06, 'triangle', 0.1, 0, 110)
+  }
 }
 
 export const chiptune = new ChiptuneEngine()

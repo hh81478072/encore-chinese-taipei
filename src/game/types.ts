@@ -28,7 +28,7 @@ export type GamePhase =
   | 'victory-dialogue'
   | 'gameover'
 
-export type PlayerForm = 'small' | 'super'
+export type PlayerForm = 'small' | 'super' | 'fire'
 
 export interface PlayerState {
   x: number
@@ -43,6 +43,7 @@ export interface PlayerState {
   invulnTimer: number
   starTimer: number
   starCombo: number
+  shootTimer: number
   coyoteTimer: number
   jumpBufferTimer: number
   jumpHeld: boolean
@@ -76,7 +77,7 @@ export interface EnemyState {
 
 export interface PowerUpItem {
   id: number
-  kind: 'mushroom' | 'star'
+  kind: 'mushroom' | 'flower' | 'star'
   x: number
   y: number
   vx: number
@@ -86,6 +87,18 @@ export interface PowerUpItem {
   emergeStartY: number
   emerging: boolean
   collected: boolean
+}
+
+export interface Projectile {
+  id: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  w: number
+  h: number
+  life: number
+  animTime: number
 }
 
 export interface PopCoin {
@@ -135,6 +148,7 @@ export interface InputState {
   jump: boolean
   jumpJustPressed: boolean
   sprint: boolean
+  fireJustPressed: boolean
 }
 
 export interface GameHudSnapshot {

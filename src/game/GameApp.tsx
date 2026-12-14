@@ -143,7 +143,7 @@ export function GameApp() {
 
   // Keyboard bindings (prevent default scroll & keep controls crisp)
   useEffect(() => {
-    const mapKey = (code: string): 'left' | 'right' | 'jump' | 'sprint' | null => {
+    const mapKey = (code: string): 'left' | 'right' | 'jump' | 'sprint' | 'fire' | null => {
       switch (code) {
         case 'ArrowLeft':
         case 'KeyA':
@@ -162,6 +162,8 @@ export function GameApp() {
         case 'KeyZ':
         case 'KeyJ':
           return 'sprint'
+        case 'KeyF':
+          return 'fire'
         default:
           return null
       }
@@ -324,7 +326,7 @@ export function GameApp() {
               <div className="controls-hint">
                 <span>移動：← → / A D</span>
                 <span>跳躍：Space / ↑ / W</span>
-                <span>衝刺：Shift / Z</span>
+                <span>衝刺 / 射擊：Shift / Z / F</span>
               </div>
             </div>
           </div>
@@ -465,8 +467,12 @@ export function GameApp() {
             </button>
           </div>
           <div className="touch-actions">
-            <button type="button" className="touch-btn sprint" {...bindTouchKey('sprint')}>
-              B 衝刺
+            <button
+              type="button"
+              className={`touch-btn sprint${hud.playerForm === 'fire' ? ' is-fire' : ''}`}
+              {...bindTouchKey('sprint')}
+            >
+              {hud.playerForm === 'fire' ? 'B 藍莓' : 'B 衝刺'}
             </button>
             <button type="button" className="touch-btn jump" {...bindTouchKey('jump')}>
               A 跳躍

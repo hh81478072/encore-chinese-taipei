@@ -437,6 +437,11 @@ body,
   color: #141722;
 }
 
+.touch-btn.sprint.is-fire {
+  background: rgba(59, 70, 196, 0.94);
+  color: #ffffff;
+}
+
 @media (max-width: 640px) and (orientation: portrait) {
   .game-shell {
     padding: 6px;
