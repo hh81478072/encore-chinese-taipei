@@ -367,7 +367,56 @@ body,
   color: #141722;
 }
 
-/* Utility bar aligned cleanly underneath the game stage frame */
+/* In-screen Top-Left Pixel Icon Controls (Pause / Restart / Sound) */
+.game-hud-actions {
+  position: absolute;
+  top: calc(11.5% + 4px);
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 15;
+}
+
+.hud-icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #141722;
+  background: rgba(255, 255, 255, 0.88);
+  color: #141722;
+  box-shadow: 2px 2px 0 #141722;
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.hud-icon-btn:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.hud-icon-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #141722;
+}
+
+.hud-icon-btn.is-active {
+  background: #ffe259;
+}
+
+.hud-icon-btn.is-muted {
+  background: #ffd6da;
+  color: #b81d2c;
+}
+
+.hud-icon-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Desktop-only subtle utility bar underneath the game stage frame */
 .game-utility-bar {
   width: min(100%, calc((100vh - 118px) * (400 / 240)));
   display: flex;
@@ -455,6 +504,18 @@ body,
     border-width: 3px;
   }
 
+  .game-hud-actions {
+    top: calc(12% + 3px);
+    left: 6px;
+    gap: 4px;
+  }
+
+  .hud-icon-btn {
+    width: 26px;
+    height: 26px;
+    box-shadow: 1.5px 1.5px 0 #141722;
+  }
+
   .game-utility-bar {
     width: 100%;
   }
@@ -498,6 +559,18 @@ body,
     aspect-ratio: auto;
     border: 0;
     box-shadow: none;
+  }
+
+  .game-hud-actions {
+    top: max(40px, calc(12% + 4px));
+    left: max(10px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+
+  .hud-icon-btn {
+    width: 28px;
+    height: 28px;
+    opacity: 0.88;
   }
 
   .game-utility-bar {

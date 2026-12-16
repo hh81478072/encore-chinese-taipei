@@ -1,3 +1,4 @@
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isHostMessage, postToHost } from '../protocol/remoteProtocol'
 import { chiptune } from './chiptune'
@@ -299,6 +300,53 @@ export function GameApp() {
           aria-label="超級萬安 1-1 像素橫向捲軸遊戲畫布"
         />
 
+        {/* In-Screen Top-Left Icon Controls (Pause / Restart / Sound) */}
+        {hud.phase !== 'title' && (
+          <div
+            className="game-hud-actions"
+            role="toolbar"
+            aria-label="遊戲控制"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={`hud-icon-btn${hud.phase === 'paused' ? ' is-active' : ''}`}
+              onClick={() => engineRef.current?.togglePause()}
+              disabled={hud.phase !== 'playing' && hud.phase !== 'paused'}
+              aria-label={hud.phase === 'paused' ? '繼續遊戲 (P)' : '暫停遊戲 (P)'}
+              title={hud.phase === 'paused' ? '繼續遊戲 (P)' : '暫停遊戲 (P)'}
+            >
+              {hud.phase === 'paused' ? (
+                <Play size={15} strokeWidth={2.6} />
+              ) : (
+                <Pause size={15} strokeWidth={2.6} />
+              )}
+            </button>
+            <button
+              type="button"
+              className="hud-icon-btn"
+              onClick={handleRestart}
+              aria-label="重新開始 (R)"
+              title="重新開始 (R)"
+            >
+              <RotateCcw size={15} strokeWidth={2.6} />
+            </button>
+            <button
+              type="button"
+              className={`hud-icon-btn${muted ? ' is-muted' : ''}`}
+              onClick={handleToggleMute}
+              aria-label={muted ? '開啟音效 (M)' : '靜音 (M)'}
+              title={muted ? '開啟音效 (M)' : '靜音 (M)'}
+            >
+              {muted ? (
+                <VolumeX size={15} strokeWidth={2.6} />
+              ) : (
+                <Volume2 size={15} strokeWidth={2.6} />
+              )}
+            </button>
+          </div>
+        )}
+
         {/* Title Overlay */}
         {hud.phase === 'title' && (
           <div className="game-overlay">
@@ -432,28 +480,14 @@ export function GameApp() {
         )}
       </div>
 
-      {/* Subtle Bottom-Left Pixel Utility Controls (leaves bottom-right clear for TV Remote) */}
-      <div className="game-utility-bar">
-        <button
-          type="button"
-          className="util-btn"
-          onClick={() => engineRef.current?.togglePause()}
-          disabled={hud.phase !== 'playing' && hud.phase !== 'paused'}
-        >
-          {hud.phase === 'paused' ? '繼續' : '暫停'}
-        </button>
-        <button type="button" className="util-btn" onClick={handleRestart}>
-          重來 (R)
-        </button>
-        <button type="button" className="util-btn" onClick={handleToggleMute}>
-          {muted ? '音效：關' : '音效：開'}
-        </button>
-        {!isMobileTouch && (
+      {/* Desktop-only optional virtual gamepad toggle */}
+      {!isMobileTouch && (
+        <div className="game-utility-bar">
           <button type="button" className="util-btn" onClick={() => setDesktopTouchPad((v) => !v)}>
             {desktopTouchPad ? '隱藏按鍵' : '虛擬手把'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Touch / On-Screen Controls (always shown on mobile/touch; optional toggle on desktop) */}
       {(isMobileTouch || desktopTouchPad) && hud.phase === 'playing' && (
